@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#05070c" />
   <title>HERMES // SYS.V3</title>
+
+  <!-- Custom Hermes Logo for Browser Tab, Pinned Tabs & Home Screen -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='50%25' stop-color='%23818cf8'/%3E%3Cstop offset='100%25' stop-color='%23f43f5e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%2305070c'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Cpath d='M16 18h8v11h16V18h8v28h-8V35H24v11h-8V18z' fill='%23ffffff'/%3E%3Cpath d='M10 14l10 4-6 5-4-9zm44 0l-10 4 6 5 4-9z' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='50%25' stop-color='%23818cf8'/%3E%3Cstop offset='100%25' stop-color='%23f43f5e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%2305070c'/%3E%3Cpath d='M16 18h8v11h16V18h8v28h-8V35H24v11h-8V18z' fill='%23ffffff'/%3E%3Cpath d='M10 14l10 4-6 5-4-9zm44 0l-10 4 6 5 4-9z' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <link rel="mask-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M16 18h8v11h16V18h8v28h-8V35H24v11h-8V18z' fill='%23000'/%3E%3C/svg%3E" color="#38bdf8" />
 
   <!-- Google Fonts: Space Grotesk & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -437,7 +443,7 @@
     }
 
     // =========================================================================
-    // 4. CURSOR & TOUCH AMBIENT GLOW LAYER
+    // 4. VIBRANT CURSOR GLOW & STARFIELD CONSTELLATION CANVAS
     // =========================================================================
     function CursorAmbientGlow({ isDark }) {
       const glowRef = useRef(null);
@@ -455,10 +461,10 @@
         };
 
         const tick = () => {
-          curX += (targetX - curX) * 0.12;
-          curY += (targetY - curY) * 0.12;
+          curX += (targetX - curX) * 0.14;
+          curY += (targetY - curY) * 0.14;
           if (glowRef.current) {
-            glowRef.current.style.transform = `translate3d(${curX - 280}px, ${curY - 280}px, 0)`;
+            glowRef.current.style.transform = `translate3d(${curX - 310}px, ${curY - 310}px, 0)`;
           }
           rafId = requestAnimationFrame(tick);
         };
@@ -475,21 +481,187 @@
 
       return (
         <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-          <div className={`absolute -top-40 -left-32 w-[540px] h-[540px] rounded-full blur-[130px] ${isDark ? "bg-sky-500/12" : "bg-sky-400/20"}`} />
-          <div className={`absolute top-1/3 -right-40 w-[520px] h-[520px] rounded-full blur-[140px] ${isDark ? "bg-rose-500/10" : "bg-amber-400/15"}`} />
-          <div className={`absolute -bottom-44 left-1/3 w-[560px] h-[560px] rounded-full blur-[140px] ${isDark ? "bg-emerald-500/10" : "bg-indigo-400/15"}`} />
+          <div className={`absolute -top-40 -left-32 w-[620px] h-[620px] rounded-full blur-[130px] ${isDark ? "bg-sky-500/25" : "bg-sky-400/30"}`} />
+          <div className={`absolute top-1/3 -right-40 w-[580px] h-[580px] rounded-full blur-[140px] ${isDark ? "bg-fuchsia-500/20" : "bg-amber-400/25"}`} />
+          <div className={`absolute -bottom-44 left-1/3 w-[620px] h-[620px] rounded-full blur-[140px] ${isDark ? "bg-emerald-500/18" : "bg-indigo-400/25"}`} />
           <div
             ref={glowRef}
-            className="absolute top-0 left-0 w-[560px] h-[560px] rounded-full will-change-transform"
+            className="absolute top-0 left-0 w-[620px] h-[620px] rounded-full will-change-transform"
             style={{
               background: isDark
-                ? "radial-gradient(circle, rgba(56,189,248,0.22) 0%, rgba(168,85,247,0.12) 38%, rgba(244,63,94,0.06) 62%, transparent 75%)"
-                : "radial-gradient(circle, rgba(59,130,246,0.22) 0%, rgba(245,158,11,0.12) 42%, transparent 74%)",
+                ? "radial-gradient(circle, rgba(56,189,248,0.42) 0%, rgba(168,85,247,0.26) 36%, rgba(244,63,94,0.14) 60%, transparent 74%)"
+                : "radial-gradient(circle, rgba(59,130,246,0.34) 0%, rgba(168,85,247,0.20) 40%, rgba(245,158,11,0.12) 62%, transparent 75%)",
               filter: "blur(55px)",
             }}
           />
         </div>
       );
+    }
+
+    function StarfieldConstellationCanvas({ isDark }) {
+      const canvasRef = useRef(null);
+
+      useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const resize = () => {
+          width = window.innerWidth;
+          height = window.innerHeight;
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          canvas.style.width = `${width}px`;
+          canvas.style.height = `${height}px`;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        resize();
+
+        const dotCount = Math.min(200, Math.max(120, Math.floor((width * height) / 8500)));
+        const dots = Array.from({ length: dotCount }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.55,
+          vy: (Math.random() - 0.5) * 0.55,
+          r: 1.0 + Math.random() * 1.6,
+          phase: Math.random() * Math.PI * 2,
+          inCutZone: false,
+          magnetized: false,
+        }));
+
+        const mouse = { x: width * 0.5, y: height * 0.5, active: false };
+        const onPointerMove = (e) => {
+          mouse.x = e.clientX;
+          mouse.y = e.clientY;
+          mouse.active = true;
+        };
+        const onPointerLeave = () => {
+          mouse.active = false;
+        };
+
+        window.addEventListener("pointermove", onPointerMove, { passive: true });
+        window.addEventListener("pointerdown", onPointerMove, { passive: true });
+        window.addEventListener("pointerleave", onPointerLeave, { passive: true });
+        window.addEventListener("resize", resize);
+
+        const linkDist = 110;
+        const cutRadius = 135;
+        const magnetRadius = 175;
+        let rafId = null;
+        let frame = 0;
+
+        const render = () => {
+          frame++;
+          ctx.clearRect(0, 0, width, height);
+
+          for (let i = 0; i < dots.length; i++) {
+            const p = dots[i];
+            p.inCutZone = false;
+            p.magnetized = false;
+
+            if (mouse.active) {
+              const dx = mouse.x - p.x;
+              const dy = mouse.y - p.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist < cutRadius) {
+                p.inCutZone = true;
+              }
+              if (dist < magnetRadius && dist > 6) {
+                p.magnetized = true;
+                const force = (1 - dist / magnetRadius) * 0.42;
+                p.vx += (dx / dist) * force + (-dy / dist) * 0.08;
+                p.vy += (dy / dist) * force + (dx / dist) * 0.08;
+              }
+            }
+
+            // Gentle speed limit & damping
+            const speed = Math.hypot(p.vx, p.vy);
+            if (speed > 2.4) {
+              p.vx = (p.vx / speed) * 2.4;
+              p.vy = (p.vy / speed) * 2.4;
+            }
+            if (!p.magnetized && speed > 0.65) {
+              p.vx *= 0.985;
+              p.vy *= 0.985;
+            }
+
+            p.x += p.vx;
+            p.y += p.vy;
+
+            if (p.x < -10) p.x = width + 10;
+            else if (p.x > width + 10) p.x = -10;
+            if (p.y < -10) p.y = height + 10;
+            else if (p.y > height + 10) p.y = -10;
+          }
+
+          // Draw constellation lines (severed inside mouse cutRadius)
+          ctx.lineWidth = 0.85;
+          for (let i = 0; i < dots.length; i++) {
+            const a = dots[i];
+            if (a.inCutZone) continue;
+            for (let j = i + 1; j < dots.length; j++) {
+              const b = dots[j];
+              if (b.inCutZone) continue;
+              const dx = a.x - b.x;
+              const dy = a.y - b.y;
+              if (Math.abs(dx) > linkDist || Math.abs(dy) > linkDist) continue;
+              const dist = Math.hypot(dx, dy);
+              if (dist > linkDist) continue;
+
+              if (mouse.active) {
+                const mx = (a.x + b.x) * 0.5 - mouse.x;
+                const my = (a.y + b.y) * 0.5 - mouse.y;
+                if (mx * mx + my * my < cutRadius * cutRadius) continue;
+              }
+
+              const alpha = (1 - dist / linkDist) * (isDark ? 0.34 : 0.24);
+              ctx.strokeStyle = isDark
+                ? `rgba(148, 210, 255, ${alpha.toFixed(3)})`
+                : `rgba(51, 65, 85, ${alpha.toFixed(3)})`;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+
+          // Draw star-like dots
+          for (let i = 0; i < dots.length; i++) {
+            const p = dots[i];
+            const twinkle = 0.6 + 0.4 * Math.sin(frame * 0.03 + p.phase);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.magnetized ? p.r * 1.35 : p.r, 0, Math.PI * 2);
+            if (p.magnetized) {
+              ctx.fillStyle = isDark
+                ? `rgba(56, 189, 248, ${(0.85 * twinkle).toFixed(2)})`
+                : `rgba(37, 99, 235, ${(0.85 * twinkle).toFixed(2)})`;
+            } else {
+              ctx.fillStyle = isDark
+                ? `rgba(226, 232, 240, ${(0.72 * twinkle).toFixed(2)})`
+                : `rgba(30, 41, 59, ${(0.55 * twinkle).toFixed(2)})`;
+            }
+            ctx.fill();
+          }
+
+          rafId = requestAnimationFrame(render);
+        };
+
+        rafId = requestAnimationFrame(render);
+        return () => {
+          if (rafId !== null) cancelAnimationFrame(rafId);
+          window.removeEventListener("pointermove", onPointerMove);
+          window.removeEventListener("pointerdown", onPointerMove);
+          window.removeEventListener("pointerleave", onPointerLeave);
+          window.removeEventListener("resize", resize);
+        };
+      }, [isDark]);
+
+      return <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-0" />;
     }
 
     // =========================================================================
@@ -809,6 +981,9 @@ Schema:
       });
 
       const [activeTab, setActiveTab] = useState("dashboard");
+      const [sidebarRetracted, setSidebarRetracted] = useState(() => {
+        try { return localStorage.getItem("hermes_sidebar_retracted") === "true"; } catch { return false; }
+      });
       const [priorityFilter, setPriorityFilter] = useState("ALL");
       const [noteFilter, setNoteFilter] = useState("ALL");
       const [simulateEvening, setSimulateEvening] = useState(false);
@@ -1517,6 +1692,25 @@ Schema:
         return `${diff}D LEFT`;
       }
 
+      // Returns null (colourless) when no active HW or Project is assigned to this subject;
+      // otherwise returns the Pale Yellow -> Crimson Red shade matching user-assigned priority.
+      const getAssignedHwPriorityForSubject = useCallback((subjectTitle) => {
+        const activeJobs = (workspace.events || []).filter(
+          (e) =>
+            !e.completed &&
+            (e.subject || "").trim().toLowerCase() === (subjectTitle || "").trim().toLowerCase() &&
+            (e.category === "Homework" || e.category === "Project" || e.category === "Exam")
+        );
+        if (activeJobs.length === 0) return null;
+        const rank = { Low: 1, Medium: 2, High: 4, Critical: 5 };
+        let maxLvl = 1;
+        activeJobs.forEach((j) => {
+          const r = rank[j.priority] || (j.category === "Exam" ? 5 : j.category === "Project" ? 4 : 2);
+          if (r > maxLvl) maxLvl = r;
+        });
+        return getImportanceStyle(maxLvl);
+      }, [workspace.events]);
+
       const fullDayName = effectiveNow.toLocaleDateString("en-US", { weekday: "long" });
       const clockDisplay = simulateEvening ? "20:30 [SIM]" : `${pad2(effectiveNow.getHours())}:${pad2(effectiveNow.getMinutes())}`;
 
@@ -1539,16 +1733,25 @@ Schema:
       return (
         <div className="min-h-screen relative pb-28 lg:pb-12">
           <CursorAmbientGlow isDark={isDark} />
+          <StarfieldConstellationCanvas isDark={isDark} />
           <div className={`fixed inset-0 pointer-events-none z-0 ${isDark ? "tech-grid-dark" : "tech-grid-light"}`} />
 
           {/* Liquid Glass Sticky Header */}
           <header className={`sticky top-0 z-40 h-16 border-b backdrop-blur-2xl ${isDark ? "bg-[#05070c]/75 border-white/10" : "bg-white/75 border-zinc-900/10"}`}>
-            <div className="max-w-[1520px] mx-auto h-full px-3 sm:px-6 flex items-center justify-between gap-2">
+            <div className="max-w-[1640px] mx-auto h-full px-3 sm:px-6 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-mono text-xs font-extrabold tracking-tighter border shrink-0 ${
-                  isDark ? "bg-gradient-to-br from-sky-400/30 via-white/15 to-indigo-500/30 text-white border-white/30" : "bg-zinc-950 text-white border-zinc-950"
-                }`}>
-                  HRM
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 overflow-hidden border border-white/25 bg-[#05070c] shadow-[0_0_16px_rgba(56,189,248,0.28)]">
+                  <svg viewBox="0 0 64 64" className="w-7 h-7" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="hermesCrestGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#38bdf8" />
+                        <stop offset="50%" stopColor="#818cf8" />
+                        <stop offset="100%" stopColor="#f43f5e" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M16 18h8v11h16V18h8v28h-8V35H24v11h-8V18z" fill="#ffffff" />
+                    <path d="M10 14l10 4-6 5-4-9zm44 0l-10 4 6 5 4-9z" fill="url(#hermesCrestGrad)" />
+                  </svg>
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
@@ -1566,24 +1769,6 @@ Schema:
                     {fullDayName} • {todayStr} • {clockDisplay}
                   </div>
                 </div>
-              </div>
-
-              {/* Desktop Liquid Flowing Nav (5 Tabs) */}
-              <div className="hidden lg:block">
-                <LiquidSegmentGroup
-                  options={navTabOptions}
-                  value={activeTab}
-                  onChange={setActiveTab}
-                  isDark={isDark}
-                  className="flex items-center gap-1"
-                  buttonClassName="px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider flex items-center gap-1.5"
-                  renderLabel={(opt) => (
-                    <span className="flex items-center gap-1.5">
-                      <SvgIcon name={opt.icon} size={13} />
-                      <span>{opt.label}</span>
-                    </span>
-                  )}
-                />
               </div>
 
               {/* Right Controls */}
@@ -1626,8 +1811,55 @@ Schema:
             </div>
           </header>
 
-          {/* Main Workspace */}
-          <main className="relative z-10 max-w-[1520px] mx-auto px-3 sm:px-6 pt-5 space-y-6">
+          {/* Shell: Retractable Left Sidebar + Main Workspace */}
+          <div className="relative z-10 max-w-[1640px] mx-auto flex items-start gap-4 sm:gap-6 px-3 sm:px-6 pt-5">
+            {/* Retractable Left Sidebar (Desktop & Landscape Tablet lg+) */}
+            <aside
+              className={`hidden lg:flex flex-col shrink-0 sticky top-20 p-2.5 gap-3 transition-all duration-300 ${glassCard} ${
+                sidebarRetracted ? "w-[74px]" : "w-56"
+              }`}
+            >
+              <div className={`flex items-center ${sidebarRetracted ? "justify-center" : "justify-between px-1.5"}`}>
+                {!sidebarRetracted && (
+                  <span className={`font-mono text-[10px] font-bold uppercase tracking-wider ${mutedText}`}>
+                    NAVIGATION
+                  </span>
+                )}
+                <button
+                  onClick={() => {
+                    setSidebarRetracted((prev) => {
+                      const next = !prev;
+                      try { localStorage.setItem("hermes_sidebar_retracted", String(next)); } catch (_) {}
+                      return next;
+                    });
+                  }}
+                  title={sidebarRetracted ? "Expand Sidebar" : "Retract Sidebar"}
+                  className={`p-2 rounded-lg border ${secondaryBtn} min-h-[36px]`}
+                >
+                  <SvgIcon name={sidebarRetracted ? "chevronRight" : "chevronLeft"} size={14} />
+                </button>
+              </div>
+
+              <LiquidSegmentGroup
+                options={navTabOptions}
+                value={activeTab}
+                onChange={setActiveTab}
+                isDark={isDark}
+                className="flex flex-col gap-1.5"
+                buttonClassName={`w-full px-3 py-2.5 font-mono text-xs uppercase tracking-wider flex items-center ${
+                  sidebarRetracted ? "justify-center" : "justify-start gap-2.5"
+                }`}
+                renderLabel={(opt) => (
+                  <span className="flex items-center gap-2.5" title={opt.label}>
+                    <SvgIcon name={opt.icon} size={15} />
+                    {!sidebarRetracted && <span>{opt.label}</span>}
+                  </span>
+                )}
+              />
+            </aside>
+
+            {/* Main Workspace */}
+            <main className="flex-1 min-w-0 space-y-6">
             {/* Editable Quick Dispatch Bar */}
             <section className={`p-3 sm:px-5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5 ${glassCard}`}>
               <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider font-bold">
@@ -2116,16 +2348,20 @@ Schema:
 
                 {/* Priority Heatmap Scale Legend */}
                 <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-wider">
-                  <span className={mutedText}>PRIORITY SHADE:</span>
-                  {[1, 2, 3, 4, 5].map((lvl) => {
+                  <span className={mutedText}>HW / PROJECT PRIORITY:</span>
+                  <span className={`px-2.5 py-1 rounded-md font-bold border ${isDark ? "border-white/15 bg-white/[0.04] text-zinc-300" : "border-zinc-300 bg-white/70 text-zinc-700"}`}>
+                    NONE = COLOURLESS
+                  </span>
+                  {[1, 2, 4, 5].map((lvl) => {
                     const st = getImportanceStyle(lvl);
+                    const lbl = lvl === 1 ? "LOW" : lvl === 2 ? "MEDIUM" : lvl === 4 ? "HIGH" : "CRITICAL";
                     return (
                       <span
                         key={lvl}
                         className="px-2.5 py-1 rounded-md font-bold border"
                         style={{ backgroundColor: st.bg, color: st.text, borderColor: st.border }}
                       >
-                        {st.short}
+                        {lbl}
                       </span>
                     );
                   })}
@@ -2209,8 +2445,15 @@ Schema:
                                   const slotIds = block.slots.map((s) => s.id);
                                   const colChecks = workspace.homeworkChecks?.[colDateStr] || [];
                                   const checked = slotIds.every((id) => colChecks.includes(id));
-                                  const impLevel = lead.importance || subjectImportanceMap[lead.title] || 3;
-                                  const impStyle = getImportanceStyle(impLevel);
+                                  const hwPriorityStyle = getAssignedHwPriorityForSubject(lead.title);
+                                  const colourlessStyle = {
+                                    bg: isDark ? "rgba(255, 255, 255, 0.04)" : "rgba(255, 255, 255, 0.65)",
+                                    border: isDark ? "rgba(255, 255, 255, 0.14)" : "rgba(24, 24, 27, 0.15)",
+                                    text: isDark ? "#f4f4f5" : "#18181b",
+                                    subtext: isDark ? "#a1a1aa" : "#52525b",
+                                    pillBg: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(24, 24, 27, 0.07)",
+                                  };
+                                  const impStyle = hwPriorityStyle || colourlessStyle;
                                   const specs = Array.from(new Set(block.slots.map((s) => s.room).filter((r) => r && !/^Period \d+$/i.test(r)))).join(" • ");
 
                                   return (
@@ -2675,6 +2918,7 @@ Schema:
               </div>
             )}
           </main>
+          </div>
 
           {/* Tablet & Mobile Fixed Liquid Bottom Navigation Bar (5 Tabs) */}
           <div className="lg:hidden fixed bottom-2 inset-x-2 sm:inset-x-4 z-40">
@@ -3529,6 +3773,7 @@ Schema:
       const totalLoggedWeight = events.reduce((acc, e) => acc + (Number(e.weightPct) || 0), 0);
 
       const [cat, setCat] = useState("Homework");
+      const [prio, setPrio] = useState("Medium");
       const [title, setTitle] = useState("");
       const [date, setDate] = useState(todayStr);
       const [weight, setWeight] = useState("");
@@ -3627,7 +3872,7 @@ Schema:
                   id: `ev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
                   title: title.trim(),
                   category: cat,
-                  priority: cat === "Exam" ? "Critical" : cat === "Project" ? "High" : "Medium",
+                  priority: prio,
                   date: date || todayStr,
                   time: "09:00",
                   subject: subjectName,
@@ -3640,17 +3885,20 @@ Schema:
               }}
               className={`p-4 space-y-3 ${glassSubtle}`}
             >
-              <div className="font-mono text-xs font-bold uppercase">+ QUICK LOG ASSESSMENT / TASK</div>
+              <div className="font-mono text-xs font-bold uppercase">+ ASSIGN HW / PROJECT / EXAM (SETS TIMETABLE COLOR)</div>
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
                 <select value={cat} onChange={(e) => setCat(e.target.value)} className={`sm:col-span-3 px-3 py-2 font-mono text-xs ${inputSurface}`}>
-                  <option value="Exam">Exam</option><option value="Homework">Homework</option><option value="Project">Project</option><option value="General">General</option>
+                  <option value="Homework">Homework</option><option value="Project">Project</option><option value="Exam">Exam</option><option value="General">General</option>
                 </select>
-                <input required type="text" placeholder="TASK / EXAM TITLE *" value={title} onChange={(e) => setTitle(e.target.value)} className={`sm:col-span-4 px-3 py-2 ${inputSurface}`} />
+                <select value={prio} onChange={(e) => setPrio(e.target.value)} className={`sm:col-span-3 px-3 py-2 font-mono text-xs ${inputSurface}`}>
+                  <option value="Low">Low (Pale Yellow)</option><option value="Medium">Medium (Gold)</option><option value="High">High (Orange-Red)</option><option value="Critical">Critical (Red)</option>
+                </select>
+                <input required type="text" placeholder="TASK / HW TITLE *" value={title} onChange={(e) => setTitle(e.target.value)} className={`sm:col-span-4 px-3 py-2 ${inputSurface}`} />
                 <input type="number" min={0} max={100} placeholder="WT %" value={weight} onChange={(e) => setWeight(e.target.value)} className={`sm:col-span-2 px-3 py-2 font-mono ${inputSurface}`} />
-                <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={`sm:col-span-3 px-3 py-2 font-mono ${inputSurface}`} />
               </div>
-              <div className="flex justify-end">
-                <button type="submit" className={`px-4 py-2 font-mono text-xs font-bold uppercase ${primaryBtn}`}>ADD TO SUBJECT PLAN</button>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={`px-3 py-2 font-mono text-xs ${inputSurface}`} />
+                <button type="submit" className={`px-4 py-2 font-mono text-xs font-bold uppercase ${primaryBtn}`}>ASSIGN TO SUBJECT</button>
               </div>
             </form>
           </div>
