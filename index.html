@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#05070c" />
-  <title>HERMES // SYS.V3</title>
+  <title>Hermes</title>
 
-  <!-- Custom Hermes Logo for Browser Tab, Pinned Tabs & Home Screen -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='50%25' stop-color='%23818cf8'/%3E%3Cstop offset='100%25' stop-color='%23f43f5e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%2305070c'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Cpath d='M16 18h8v11h16V18h8v28h-8V35H24v11h-8V18z' fill='%23ffffff'/%3E%3Cpath d='M10 14l10 4-6 5-4-9zm44 0l-10 4 6 5 4-9z' fill='url(%23g)'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='50%25' stop-color='%23818cf8'/%3E%3Cstop offset='100%25' stop-color='%23f43f5e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%2305070c'/%3E%3Cpath d='M16 18h8v11h16V18h8v28h-8V35H24v11h-8V18z' fill='%23ffffff'/%3E%3Cpath d='M10 14l10 4-6 5-4-9zm44 0l-10 4 6 5 4-9z' fill='url(%23g)'/%3E%3C/svg%3E" />
-  <link rel="mask-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M16 18h8v11h16V18h8v28h-8V35H24v11h-8V18z' fill='%23000'/%3E%3C/svg%3E" color="#38bdf8" />
+  <!-- Minimal Navy Blue Avant Garde H Logo (Scoped strictly to Hermes) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f8fafc'/%3E%3Cpath d='M18 15h6v14h16V15h6v34h-6V34.5H24V49h-6V15z' fill='%230a2540'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f8fafc'/%3E%3Cpath d='M18 15h6v14h16V15h6v34h-6V34.5H24V49h-6V15z' fill='%230a2540'/%3E%3C/svg%3E" />
+  <link rel="mask-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M18 15h6v14h16V15h6v34h-6V34.5H24V49h-6V15z' fill='%23000'/%3E%3C/svg%3E" color="#0a2540" />
 
   <!-- Google Fonts: Space Grotesk & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -89,12 +89,14 @@
       ]);
       window.FIREBASE_IMPORTS = {
         initializeApp: appMod.initializeApp,
+        getApps: appMod.getApps,
         getAuth: authMod.getAuth,
         signInAnonymously: authMod.signInAnonymously,
         signInWithCustomToken: authMod.signInWithCustomToken,
         onAuthStateChanged: authMod.onAuthStateChanged,
         getFirestore: fsMod.getFirestore,
         doc: fsMod.doc,
+        getDoc: fsMod.getDoc,
         setDoc: fsMod.setDoc,
         onSnapshot: fsMod.onSnapshot,
       };
@@ -861,45 +863,150 @@
       } catch (_) { return false; }
     }
 
-    // Fuse adjacent same-subject periods on the same day (without crossing P5->P6 lunch break)
+    // Category highlight styles (no priority asked)
+    function getCategoryHighlightStyle(category, isDark) {
+      if (category === "Exam") {
+        return {
+          bg: "#b91c1c",
+          border: "#fca5a5",
+          text: "#ffffff",
+          subtext: "rgba(255,255,255,0.88)",
+          pillBg: "rgba(0,0,0,0.35)",
+          badge: isDark ? "bg-rose-500/20 text-rose-300 border-rose-500/50" : "bg-rose-100 text-rose-800 border-rose-400",
+        };
+      }
+      if (category === "Project") {
+        return {
+          bg: "#ea580c",
+          border: "#fdba74",
+          text: "#ffffff",
+          subtext: "rgba(255,255,255,0.88)",
+          pillBg: "rgba(0,0,0,0.30)",
+          badge: isDark ? "bg-amber-500/20 text-amber-300 border-amber-500/50" : "bg-amber-100 text-amber-800 border-amber-400",
+        };
+      }
+      if (category === "Homework") {
+        return {
+          bg: "#0284c7",
+          border: "#7dd3fc",
+          text: "#ffffff",
+          subtext: "rgba(255,255,255,0.90)",
+          pillBg: "rgba(0,0,0,0.28)",
+          badge: isDark ? "bg-sky-500/20 text-sky-300 border-sky-500/50" : "bg-sky-100 text-sky-800 border-sky-400",
+        };
+      }
+      return {
+        bg: "#334155",
+        border: "#94a3b8",
+        text: "#ffffff",
+        subtext: "rgba(255,255,255,0.85)",
+        pillBg: "rgba(0,0,0,0.28)",
+        badge: isDark ? "bg-zinc-700/40 text-zinc-200 border-zinc-600" : "bg-zinc-200 text-zinc-800 border-zinc-400",
+      };
+    }
+
+    // Fuse adjacent same-subject periods on the same day, INCLUDING across the P5->P6 lunch break!
     function buildFusedDayBlocks(timetable, day) {
       const daySlots = timetable.filter((s) => s.day === day).slice().sort((a, b) => a.period - b.period);
       const slotByPeriod = new Map(daySlots.map((s) => [s.period, s]));
       const skipPeriods = new Set();
       const blocksByStartPeriod = new Map();
+      const orderedBlocks = [];
 
-      for (let p = 1; p <= 10; p++) {
-        if (skipPeriods.has(p)) continue;
+      let p = 1;
+      while (p <= 10) {
         const curr = slotByPeriod.get(p);
-        if (!curr) continue;
-        const group = [curr];
+        if (!curr) {
+          p++;
+          continue;
+        }
+        // Build the full contiguous same-subject run (including across P5 -> P6 lunch)
+        const fullRun = [curr];
         let nextP = p + 1;
         while (nextP <= 10) {
-          // Do not fuse across the P5 -> P6 Midday Break
-          if (nextP === 6) break;
           const cand = slotByPeriod.get(nextP);
           if (
             cand &&
             cand.title.trim().toLowerCase() === curr.title.trim().toLowerCase() &&
             (cand.entryType || "Class") === (curr.entryType || "Class")
           ) {
-            group.push(cand);
-            skipPeriods.add(nextP);
+            fullRun.push(cand);
             nextP++;
           } else {
             break;
           }
         }
-        blocksByStartPeriod.set(p, {
+
+        const groupSlotIds = fullRun.map((s) => s.id);
+        const firstP = fullRun[0].period;
+        const lastP = fullRun[fullRun.length - 1].period;
+        const fullPeriodLabel = fullRun.length > 1 ? `P${firstP}–P${lastP}` : `P${firstP}`;
+        const fullStartTime = fullRun[0].startTime;
+        const fullEndTime = fullRun[fullRun.length - 1].endTime;
+
+        const preLunch = fullRun.filter((s) => s.period <= 5);
+        const postLunch = fullRun.filter((s) => s.period >= 6);
+        const isCrossLunch = preLunch.length > 0 && postLunch.length > 0;
+
+        orderedBlocks.push({
           lead: curr,
-          slots: group,
-          rowSpan: group.length,
-          startTime: curr.startTime,
-          endTime: group[group.length - 1].endTime,
-          periodLabel: group.length > 1 ? `P${curr.period}–P${group[group.length - 1].period}` : `P${curr.period}`,
+          slots: fullRun,
+          groupSlotIds,
+          startTime: fullStartTime,
+          endTime: fullEndTime,
+          fullStartTime,
+          fullEndTime,
+          periodLabel: isCrossLunch ? `${fullPeriodLabel} (LUNCH SPLIT)` : fullPeriodLabel,
+          isCrossLunch,
         });
+
+        if (isCrossLunch) {
+          preLunch.slice(1).forEach((s) => skipPeriods.add(s.period));
+          postLunch.slice(1).forEach((s) => skipPeriods.add(s.period));
+          blocksByStartPeriod.set(preLunch[0].period, {
+            lead: preLunch[0],
+            slots: preLunch,
+            groupSlotIds,
+            rowSpan: preLunch.length,
+            startTime: preLunch[0].startTime,
+            endTime: preLunch[preLunch.length - 1].endTime,
+            fullStartTime,
+            fullEndTime,
+            periodLabel: `${fullPeriodLabel} (LUNCH SPLIT)`,
+            isCrossLunch: true,
+          });
+          blocksByStartPeriod.set(postLunch[0].period, {
+            lead: postLunch[0],
+            slots: postLunch,
+            groupSlotIds,
+            rowSpan: postLunch.length,
+            startTime: postLunch[0].startTime,
+            endTime: postLunch[postLunch.length - 1].endTime,
+            fullStartTime,
+            fullEndTime,
+            periodLabel: `${fullPeriodLabel} (CONT.)`,
+            isCrossLunch: true,
+          });
+        } else {
+          fullRun.slice(1).forEach((s) => skipPeriods.add(s.period));
+          blocksByStartPeriod.set(firstP, {
+            lead: curr,
+            slots: fullRun,
+            groupSlotIds,
+            rowSpan: fullRun.length,
+            startTime: fullStartTime,
+            endTime: fullEndTime,
+            fullStartTime,
+            fullEndTime,
+            periodLabel: fullPeriodLabel,
+            isCrossLunch: false,
+          });
+        }
+
+        p = lastP + 1;
       }
-      return { blocksByStartPeriod, skipPeriods };
+
+      return { blocksByStartPeriod, skipPeriods, orderedBlocks };
     }
 
     // =========================================================================
@@ -984,11 +1091,14 @@ Schema:
       const [sidebarRetracted, setSidebarRetracted] = useState(() => {
         try { return localStorage.getItem("hermes_sidebar_retracted") === "true"; } catch { return false; }
       });
-      const [priorityFilter, setPriorityFilter] = useState("ALL");
+      const [homeFeedTab, setHomeFeedTab] = useState("hw"); // "hw" | "events"
       const [noteFilter, setNoteFilter] = useState("ALL");
       const [simulateEvening, setSimulateEvening] = useState(false);
       const [now, setNow] = useState(() => new Date());
       const [dbStatus, setDbStatus] = useState("CONNECTING");
+      const [dbError, setDbError] = useState("");
+      const [cloudUser, setCloudUser] = useState(null);
+      const [saveTick, setSaveTick] = useState(0);
       const [toasts, setToasts] = useState([]);
 
       const [calendarHorizon, setCalendarHorizon] = useState(1);
@@ -998,10 +1108,10 @@ Schema:
       });
       const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => toLocalISODate(new Date()));
 
-      // Dashboard Inline Quick-Add Strip state
+      // Dashboard Inline Quick-Add Strip state (NO priority selection)
       const [qaTitle, setQaTitle] = useState("");
+      const [qaSubject, setQaSubject] = useState("");
       const [qaDate, setQaDate] = useState(() => toLocalISODate(new Date()));
-      const [qaPriority, setQaPriority] = useState("High");
       const [qaCategory, setQaCategory] = useState("Homework");
 
       // Notes Tab quick scratchpad state
@@ -1013,6 +1123,8 @@ Schema:
       const [calendarDayModalOpen, setCalendarDayModalOpen] = useState(false);
       const [subjectDossierModalOpen, setSubjectDossierModalOpen] = useState(false);
       const [activeDossierSubject, setActiveDossierSubject] = useState("");
+      const [timetableCellModalOpen, setTimetableCellModalOpen] = useState(false);
+      const [activeTimetableCell, setActiveTimetableCell] = useState(null);
       const [codeImportModalOpen, setCodeImportModalOpen] = useState(false);
       const [codeImportText, setCodeImportText] = useState("");
       const [routineModalOpen, setRoutineModalOpen] = useState(false);
@@ -1037,10 +1149,9 @@ Schema:
       const [rtWeekIntervalDays, setRtWeekIntervalDays] = useState([1]);
       const [rtBaseDate, setRtBaseDate] = useState(() => toLocalISODate(new Date()));
 
-      // Event Form (with Grading & Weight)
+      // Event Form (NO priority field asked)
       const [evTitle, setEvTitle] = useState("");
-      const [evCategory, setEvCategory] = useState("Exam");
-      const [evPriority, setEvPriority] = useState("Critical");
+      const [evCategory, setEvCategory] = useState("Homework");
       const [evDate, setEvDate] = useState(() => toLocalISODate(new Date()));
       const [evTime, setEvTime] = useState("09:00");
       const [evSubject, setEvSubject] = useState("");
@@ -1050,9 +1161,8 @@ Schema:
 
       // Subject Form
       const [subName, setSubName] = useState("");
-      const [subImportance, setSubImportance] = useState(3);
 
-      // Timetable Slot / Club Form
+      // Timetable Slot / Club Form (NO priority selection)
       const [slotTitle, setSlotTitle] = useState("");
       const [slotEntryType, setSlotEntryType] = useState("Class");
       const [slotScope, setSlotScope] = useState("recurring");
@@ -1061,7 +1171,6 @@ Schema:
       const [slotStartTime, setSlotStartTime] = useState("08:00");
       const [slotEndTime, setSlotEndTime] = useState("08:40");
       const [slotRoom, setSlotRoom] = useState("");
-      const [slotImportance, setSlotImportance] = useState(3);
 
       // Quick Dispatch Editor Form
       const [newLinkLabel, setNewLinkLabel] = useState("");
@@ -1072,7 +1181,9 @@ Schema:
       const [newTermName, setNewTermName] = useState("");
 
       const dbRef = useRef(null);
-      const userIdRef = useRef(null);
+      const dirtyRef = useRef(false);
+      const latestWorkspaceRef = useRef(workspace);
+      latestWorkspaceRef.current = workspace;
       const isDark = theme === "dark";
 
       useEffect(() => {
@@ -1133,12 +1244,24 @@ Schema:
         }
       }, [currentWeekKey, workspace.lastWeekKey, pushToast]);
 
-      // Automatic Permanent Single-Owner Firebase Firestore Sync
+      const isWorkspaceEmpty = (ws) => {
+        if (!ws) return true;
+        return (
+          (ws.timetable || []).length === 0 &&
+          (ws.events || []).length === 0 &&
+          (ws.routines || []).length === 0 &&
+          (ws.notes || []).length === 0 &&
+          (ws.subjects || []).length === 0
+        );
+      };
+
+      // Automatic Permanent Single-Owner Firebase Firestore Sync (Multi-Device Consistent)
       useEffect(() => {
         const imports = window.FIREBASE_IMPORTS;
         const cfg = window.__firebase_config || DEFAULT_FIREBASE_CONFIG;
         if (!imports || !cfg?.apiKey || !cfg?.projectId) {
           setDbStatus("LOCAL");
+          setDbError("Firebase SDK unavailable.");
           return;
         }
 
@@ -1149,15 +1272,47 @@ Schema:
         async function connectDb() {
           try {
             setDbStatus("CONNECTING");
-            const app = imports.initializeApp(cfg, "hermes-owner-app");
+            setDbError("");
+            const existingApps = typeof imports.getApps === "function" ? imports.getApps() : [];
+            const app = existingApps.length > 0 ? existingApps[0] : imports.initializeApp(cfg);
             const auth = imports.getAuth(app);
             const db = imports.getFirestore(app);
             dbRef.current = db;
 
-            unsubAuth = imports.onAuthStateChanged(auth, (user) => {
+            unsubAuth = imports.onAuthStateChanged(auth, async (user) => {
               if (!user || cancelled) return;
-              userIdRef.current = user.uid;
+              setCloudUser(user);
               const docRef = imports.doc(db, "artifacts", APP_ID, "public", "data", "studentWorkspaces", OWNER_WORKSPACE_ID);
+
+              // Explicit initial getDoc so phone/tablet loads remote cloud data immediately
+              try {
+                if (typeof imports.getDoc === "function") {
+                  const initialSnap = await imports.getDoc(docRef);
+                  if (!cancelled && initialSnap.exists()) {
+                    const data = initialSnap.data();
+                    const parsed = data?.workspaceJson ? JSON.parse(data.workspaceJson) : data;
+                    if (parsed) {
+                      const remote = normalizeWorkspace(parsed);
+                      setWorkspace((curr) => {
+                        if (!dirtyRef.current && (isWorkspaceEmpty(curr) || (!isWorkspaceEmpty(remote) && (remote.lastUpdated || 0) >= (curr.lastUpdated || 0)))) {
+                          return remote;
+                        }
+                        if (!isWorkspaceEmpty(curr) && (isWorkspaceEmpty(remote) || (curr.lastUpdated || 0) > (remote.lastUpdated || 0))) {
+                          dirtyRef.current = true;
+                          setTimeout(() => setSaveTick((t) => t + 1), 50);
+                        }
+                        return curr;
+                      });
+                    }
+                  } else if (!cancelled && !initialSnap.exists() && !isWorkspaceEmpty(latestWorkspaceRef.current)) {
+                    dirtyRef.current = true;
+                    setSaveTick((t) => t + 1);
+                  }
+                }
+              } catch (readErr) {
+                console.warn("[HERMES] Initial getDoc check:", readErr);
+              }
+
               unsubSnap = imports.onSnapshot(
                 docRef,
                 (snap) => {
@@ -1172,12 +1327,28 @@ Schema:
                     }
                     if (parsed) {
                       const remote = normalizeWorkspace(parsed);
-                      setWorkspace((curr) => (remote.lastUpdated >= (curr.lastUpdated || 0) ? remote : curr));
+                      setWorkspace((curr) => {
+                        if (!dirtyRef.current && (isWorkspaceEmpty(curr) || (!isWorkspaceEmpty(remote) && (remote.lastUpdated || 0) >= (curr.lastUpdated || 0)))) {
+                          return remote;
+                        }
+                        return curr;
+                      });
                     }
+                    setDbStatus("SYNCED");
+                    setDbError("");
+                  } else {
+                    if (!isWorkspaceEmpty(latestWorkspaceRef.current)) {
+                      dirtyRef.current = true;
+                      setSaveTick((t) => t + 1);
+                    }
+                    setDbStatus("SYNCED");
                   }
-                  setDbStatus("SYNCED");
                 },
-                () => setDbStatus("LOCAL")
+                (err) => {
+                  console.error("[HERMES] Firestore snapshot error:", err);
+                  setDbStatus("ERROR");
+                  setDbError(err?.message || "Firestore read permission/network error");
+                }
               );
             });
 
@@ -1186,8 +1357,10 @@ Schema:
             } else {
               await imports.signInAnonymously(auth);
             }
-          } catch (_) {
-            setDbStatus("LOCAL");
+          } catch (err) {
+            console.error("[HERMES] Firebase connect error:", err);
+            setDbStatus("ERROR");
+            setDbError(err?.message || "Firebase auth/network error");
           }
         }
 
@@ -1199,39 +1372,107 @@ Schema:
         };
       }, []);
 
-      const savePermanentToCloud = useCallback(async (nextWorkspace) => {
+      // Dedicated effect that flushes dirty changes to Firestore whenever cloudUser is ready
+      useEffect(() => {
+        if (!dirtyRef.current || !cloudUser || !dbRef.current || !window.FIREBASE_IMPORTS) return;
+        let cancelled = false;
+        let retryTimer = null;
+
+        async function flushToCloud() {
+          const imports = window.FIREBASE_IMPORTS;
+          try {
+            setDbStatus("SAVING");
+            const payload = latestWorkspaceRef.current;
+            const docRef = imports.doc(dbRef.current, "artifacts", APP_ID, "public", "data", "studentWorkspaces", OWNER_WORKSPACE_ID);
+            await imports.setDoc(docRef, {
+              workspaceJson: JSON.stringify(payload),
+              updatedAt: payload.lastUpdated || Date.now(),
+              updatedBy: cloudUser.uid,
+            });
+            if (!cancelled) {
+              dirtyRef.current = false;
+              setDbStatus("SYNCED");
+              setDbError("");
+            }
+          } catch (err) {
+            console.error("[HERMES] Firestore setDoc failed:", err);
+            if (!cancelled) {
+              setDbStatus("ERROR");
+              setDbError(err?.message || "Cloud write failed");
+              retryTimer = setTimeout(() => setSaveTick((t) => t + 1), 3500);
+            }
+          }
+        }
+
+        flushToCloud();
+        return () => {
+          cancelled = true;
+          if (retryTimer) clearTimeout(retryTimer);
+        };
+      }, [saveTick, cloudUser]);
+
+      const forcePullFromCloud = useCallback(async (silent = false) => {
         const imports = window.FIREBASE_IMPORTS;
-        if (!imports || !dbRef.current || !userIdRef.current) {
-          setDbStatus("LOCAL");
+        if (!imports || !dbRef.current || !imports.getDoc) {
+          if (!silent) pushToast("CLOUD NOT CONNECTED", "error");
           return;
         }
         try {
-          setDbStatus("SAVING");
+          if (!silent) setDbStatus("CONNECTING");
           const docRef = imports.doc(dbRef.current, "artifacts", APP_ID, "public", "data", "studentWorkspaces", OWNER_WORKSPACE_ID);
-          await imports.setDoc(docRef, {
-            workspaceJson: JSON.stringify(nextWorkspace),
-            updatedAt: nextWorkspace.lastUpdated,
-            updatedBy: userIdRef.current,
-          });
+          const snap = await imports.getDoc(docRef);
+          if (snap.exists()) {
+            const data = snap.data();
+            const parsed = data?.workspaceJson ? JSON.parse(data.workspaceJson) : data;
+            if (parsed) {
+              dirtyRef.current = false;
+              setWorkspace(normalizeWorkspace(parsed));
+              setDbStatus("SYNCED");
+              setDbError("");
+              if (!silent) pushToast("PULLED LATEST DATA FROM CLOUD", "success");
+              return;
+            }
+          }
           setDbStatus("SYNCED");
-        } catch (_) {
-          setDbStatus("LOCAL");
+          if (!silent) pushToast("NO REMOTE DATA FOUND YET", "info");
+        } catch (err) {
+          setDbStatus("ERROR");
+          setDbError(err?.message || "Pull failed");
+          if (!silent) pushToast("CLOUD PULL FAILED", "error");
         }
-      }, []);
+      }, [pushToast]);
 
       const mutateWorkspace = useCallback((updater) => {
+        dirtyRef.current = true;
         setWorkspace((prev) => {
           const next = normalizeWorkspace(typeof updater === "function" ? updater(prev) : updater);
           next.lastUpdated = Date.now();
           next.lastWeekKey = currentWeekKey;
-          // Mirror active term's timetable/subjects cleanly
           next.terms = (next.terms || []).map((t) =>
             t.id === next.activeTermId ? { ...t, timetable: next.timetable, subjects: next.subjects } : t
           );
-          savePermanentToCloud(next);
           return next;
         });
-      }, [savePermanentToCloud, currentWeekKey]);
+        setSaveTick((t) => t + 1);
+      }, [currentWeekKey]);
+
+      // Auto-resync on wake / tab focus / network reconnect across PC, tablet, and phone
+      useEffect(() => {
+        const handleResumeSync = () => {
+          if (document.visibilityState && document.visibilityState !== "visible") return;
+          if (dirtyRef.current) {
+            setSaveTick((t) => t + 1);
+          } else if (cloudUser) {
+            forcePullFromCloud(true);
+          }
+        };
+        window.addEventListener("visibilitychange", handleResumeSync);
+        window.addEventListener("online", handleResumeSync);
+        return () => {
+          window.removeEventListener("visibilitychange", handleResumeSync);
+          window.removeEventListener("online", handleResumeSync);
+        };
+      }, [forcePullFromCloud, cloudUser]);
 
       // =========================================================================
       // 8. KEYBOARD SHORTCUTS (Desktop / External Keyboard Support)
@@ -1243,6 +1484,7 @@ Schema:
           if (e.key === "Escape") {
             setCalendarDayModalOpen(false);
             setSubjectDossierModalOpen(false);
+            setTimetableCellModalOpen(false);
             setCodeImportModalOpen(false);
             setRoutineModalOpen(false);
             setEventModalOpen(false);
@@ -1332,6 +1574,7 @@ Schema:
       );
       const todayRoutineProgressPct = todayRoutines.length === 0 ? 0 : Math.round((todayRoutineCompletedCount / todayRoutines.length) * 100);
 
+      // Purely chronological sorting (never ordered by priority)
       const sortedEvents = useMemo(
         () => (workspace.events || []).slice().sort((a, b) => {
           if (Boolean(a.completed) !== Boolean(b.completed)) return a.completed ? 1 : -1;
@@ -1340,24 +1583,20 @@ Schema:
         [workspace.events]
       );
 
-      const priorityCounts = useMemo(() => {
-        const counts = { ALL: sortedEvents.length, Critical: 0, High: 0, Medium: 0, Low: 0 };
-        sortedEvents.forEach((e) => {
-          if (e.completed) return;
-          const lvl = getPriorityTheme(e.priority, e.category, isDark).level;
-          counts[lvl] = (counts[lvl] || 0) + 1;
-        });
-        return counts;
-      }, [sortedEvents, isDark]);
+      // Separate Homework (HW List) from Timetable Events & Deadlines (Exams, Projects, General)
+      const hwEvents = useMemo(
+        () => sortedEvents.filter((e) => e.category === "Homework"),
+        [sortedEvents]
+      );
 
-      const filteredEvents = useMemo(() => {
-        if (priorityFilter === "ALL") return sortedEvents;
-        return sortedEvents.filter((e) => getPriorityTheme(e.priority, e.category, isDark).level === priorityFilter);
-      }, [sortedEvents, priorityFilter, isDark]);
+      const nonHwEvents = useMemo(
+        () => sortedEvents.filter((e) => e.category !== "Homework"),
+        [sortedEvents]
+      );
 
       const crunchAlerts = useMemo(
         () => sortedEvents
-          .filter((e) => !e.completed && (e.category === "Exam" || e.priority === "Critical"))
+          .filter((e) => !e.completed && e.category === "Exam")
           .map((e) => ({ ...e, hoursRemaining: (parseLocalDateTime(e.date, e.time || "09:00").getTime() - effectiveNow.getTime()) / 3600000 }))
           .filter((e) => e.hoursRemaining > -6 && e.hoursRemaining <= 72),
         [sortedEvents, effectiveNow]
@@ -1489,19 +1728,15 @@ Schema:
         pushToast(`SUBJECT REMOVED: ${name.toUpperCase()}`, "info");
       }, [mutateWorkspace, pushToast]);
 
-      const updateSubjectImportance = useCallback((name, importance) => {
-        const lvl = Math.min(5, Math.max(1, Number(importance) || 3));
+      const addSubjectEntry = useCallback((name) => {
+        const trimmed = name.trim();
+        if (!trimmed) return;
         mutateWorkspace((prev) => {
-          const exists = (prev.subjects || []).some((s) => s.name.toLowerCase() === name.toLowerCase());
-          const nextSubjects = exists
-            ? prev.subjects.map((s) => (s.name.toLowerCase() === name.toLowerCase() ? { ...s, importance: lvl } : s))
-            : [...(prev.subjects || []), { name, importance: lvl }];
-          const nextTimetable = (prev.timetable || []).map((t) =>
-            t.title.toLowerCase() === name.toLowerCase() ? { ...t, importance: lvl } : t
-          );
-          return { ...prev, subjects: nextSubjects, timetable: nextTimetable };
+          const exists = (prev.subjects || []).some((s) => s.name.toLowerCase() === trimmed.toLowerCase());
+          if (exists) return prev;
+          return { ...prev, subjects: [...(prev.subjects || []), { name: trimmed }] };
         });
-        pushToast(`${name.toUpperCase()} PRIORITY SET TO LVL ${lvl}`, "success");
+        pushToast(`${trimmed.toUpperCase()} ADDED TO SUBJECTS`, "success");
       }, [mutateWorkspace, pushToast]);
 
       const openRoutineCreator = useCallback((presetSector = "Academic", presetSubject = "") => {
@@ -1510,8 +1745,8 @@ Schema:
         setRtWeekIntervalDays([effectiveNow.getDay()]); setRtBaseDate(todayStr); setRoutineModalOpen(true);
       }, [effectiveNow, todayStr]);
 
-      const openEventCreator = useCallback((presetDate = todayStr, presetSubject = "") => {
-        setEvTitle(""); setEvCategory("Exam"); setEvPriority("Critical"); setEvDate(presetDate); setEvTime("09:00");
+      const openEventCreator = useCallback((presetDate = todayStr, presetSubject = "", presetCategory = "Homework") => {
+        setEvTitle(""); setEvCategory(presetCategory); setEvDate(presetDate); setEvTime("09:00");
         setEvSubject(presetSubject); setEvDescription(""); setEvWeightPct(""); setEvGradeScore(""); setEventModalOpen(true);
       }, [todayStr]);
 
@@ -1526,7 +1761,6 @@ Schema:
         setSlotStartTime(slotDef.startTime);
         setSlotEndTime(slotDef.endTime);
         setSlotRoom("");
-        setSlotImportance(isWknd ? 2 : 3);
         setSlotModalOpen(true);
       }, []);
 
@@ -1537,10 +1771,9 @@ Schema:
           id: `ev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           title: qaTitle.trim(),
           category: qaCategory,
-          priority: qaPriority,
           date: qaDate || todayStr,
           time: "09:00",
-          subject: "",
+          subject: qaSubject.trim(),
           description: "",
           weightPct: "",
           gradeScore: "",
@@ -1549,7 +1782,7 @@ Schema:
         mutateWorkspace((prev) => ({ ...prev, events: [...(prev.events || []), newEvent] }));
         setQaTitle("");
         playChime("complete");
-        pushToast("QUICK DEADLINE ADDED", "success");
+        pushToast("LOGGED TO WORKSPACE", "success");
       };
 
       const handleAddNote = (e) => {
@@ -1625,9 +1858,9 @@ Schema:
         const activeDeadlines = sortedEvents.filter((e) => !e.completed);
         const deadlineLines = activeDeadlines.length === 0
           ? ["- No pending deadlines or exams."]
-          : activeDeadlines.map((e) => `- [${e.category.toUpperCase()} • ${e.priority.toUpperCase()}${e.weightPct ? ` • ${e.weightPct}%` : ""}] ${e.title}${e.subject ? ` (${e.subject})` : ""} — ${e.date} @ ${e.time || "09:00"}`);
+          : activeDeadlines.map((e) => `- [${e.category.toUpperCase()}${e.weightPct ? ` • ${e.weightPct}%` : ""}] ${e.title}${e.subject ? ` (${e.subject})` : ""} — ${e.date} @ ${e.time || "09:00"}`);
         return [
-          `# HERMES // SYS.V3 — OPERATIONAL SNAPSHOT (${todayStr} • ${activeTerm.name})`,
+          `# HERMES — OPERATIONAL SNAPSHOT (${todayStr} • ${activeTerm.name})`,
           "",
           `## A. TODAY'S SCHEDULE & HOMEWORK STATUS (${todayHwDoneCount}/${todayClasses.length} DONE)`,
           ...hwLines,
@@ -1692,24 +1925,23 @@ Schema:
         return `${diff}D LEFT`;
       }
 
-      // Returns null (colourless) when no active HW or Project is assigned to this subject;
-      // otherwise returns the Pale Yellow -> Crimson Red shade matching user-assigned priority.
-      const getAssignedHwPriorityForSubject = useCallback((subjectTitle) => {
-        const activeJobs = (workspace.events || []).filter(
-          (e) =>
-            !e.completed &&
-            (e.subject || "").trim().toLowerCase() === (subjectTitle || "").trim().toLowerCase() &&
-            (e.category === "Homework" || e.category === "Project" || e.category === "Exam")
-        );
-        if (activeJobs.length === 0) return null;
-        const rank = { Low: 1, Medium: 2, High: 4, Critical: 5 };
-        let maxLvl = 1;
-        activeJobs.forEach((j) => {
-          const r = rank[j.priority] || (j.category === "Exam" ? 5 : j.category === "Project" ? 4 : 2);
-          if (r > maxLvl) maxLvl = r;
+      // Per-day HW/Project lookup: only highlights the chosen day's block (never every day of that subject)
+      const getAssignedJobsForDayBlock = useCallback((dateStr, groupSlotIds, subjectTitle) => {
+        const subLower = (subjectTitle || "").trim().toLowerCase();
+        const jobs = (workspace.events || []).filter((e) => {
+          if (e.completed || e.date !== dateStr) return false;
+          if (Array.isArray(e.slotIds) && e.slotIds.length > 0) {
+            return e.slotIds.some((id) => groupSlotIds.includes(id));
+          }
+          return (e.subject || "").trim().toLowerCase() === subLower;
         });
-        return getImportanceStyle(maxLvl);
-      }, [workspace.events]);
+        if (jobs.length === 0) return { jobs: [], style: null };
+        const hasExam = jobs.some((j) => j.category === "Exam");
+        const hasProject = jobs.some((j) => j.category === "Project");
+        const hasHw = jobs.some((j) => j.category === "Homework");
+        const cat = hasExam ? "Exam" : hasProject ? "Project" : hasHw ? "Homework" : "General";
+        return { jobs, style: getCategoryHighlightStyle(cat, isDark) };
+      }, [workspace.events, isDark]);
 
       const fullDayName = effectiveNow.toLocaleDateString("en-US", { weekday: "long" });
       const clockDisplay = simulateEvening ? "20:30 [SIM]" : `${pad2(effectiveNow.getHours())}:${pad2(effectiveNow.getMinutes())}`;
@@ -1722,14 +1954,6 @@ Schema:
         { value: "notes", label: "NOTES", mobileLabel: "NOTES", icon: "fileText", tintClass: isDark ? "bg-gradient-to-r from-violet-500/35 to-fuchsia-500/35 border-violet-400/50 shadow-[0_0_20px_rgba(167,139,250,0.25)]" : "bg-zinc-950 border-zinc-950" },
       ];
 
-      const priorityFilterOptions = [
-        { value: "ALL", label: `ALL (${priorityCounts.ALL})`, tintClass: isDark ? "bg-white/20 border-white/40" : "bg-zinc-900 border-zinc-950" },
-        { value: "Critical", label: `CRITICAL (${priorityCounts.Critical})`, tintClass: "bg-rose-500/35 border-rose-400/70", lightActiveText: "text-rose-950 font-bold" },
-        { value: "High", label: `HIGH (${priorityCounts.High})`, tintClass: "bg-amber-500/35 border-amber-400/70", lightActiveText: "text-amber-950 font-bold" },
-        { value: "Medium", label: `MEDIUM (${priorityCounts.Medium})`, tintClass: "bg-sky-500/35 border-sky-400/70", lightActiveText: "text-sky-950 font-bold" },
-        { value: "Low", label: `LOW (${priorityCounts.Low})`, tintClass: "bg-yellow-400/35 border-yellow-300/70", lightActiveText: "text-yellow-950 font-bold" },
-      ];
-
       return (
         <div className="min-h-screen relative pb-28 lg:pb-12">
           <CursorAmbientGlow isDark={isDark} />
@@ -1740,17 +1964,9 @@ Schema:
           <header className={`sticky top-0 z-40 h-16 border-b backdrop-blur-2xl ${isDark ? "bg-[#05070c]/75 border-white/10" : "bg-white/75 border-zinc-900/10"}`}>
             <div className="max-w-[1640px] mx-auto h-full px-3 sm:px-6 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 overflow-hidden border border-white/25 bg-[#05070c] shadow-[0_0_16px_rgba(56,189,248,0.28)]">
+                <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 overflow-hidden bg-[#f8fafc] border border-zinc-300/60">
                   <svg viewBox="0 0 64 64" className="w-7 h-7" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="hermesCrestGrad" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stopColor="#38bdf8" />
-                        <stop offset="50%" stopColor="#818cf8" />
-                        <stop offset="100%" stopColor="#f43f5e" />
-                      </linearGradient>
-                    </defs>
-                    <path d="M16 18h8v11h16V18h8v28h-8V35H24v11h-8V18z" fill="#ffffff" />
-                    <path d="M10 14l10 4-6 5-4-9zm44 0l-10 4 6 5 4-9z" fill="url(#hermesCrestGrad)" />
+                    <path d="M18 15h6v14h16V15h6v34h-6V34.5H24V49h-6V15z" fill="#0a2540" />
                   </svg>
                 </div>
                 <div className="min-w-0">
@@ -1966,8 +2182,8 @@ Schema:
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
                 {/* LEFT RAIL */}
                 <div className="lg:col-span-8 space-y-6 sm:space-y-8">
-                  {/* 1. Operational Checklist */}
-                  <section className={`p-5 sm:p-8 space-y-5 ${glassCard}`}>
+                  {/* 1. Operational Checklist (Formal Spreadsheet Grid) */}
+                  <section className={`p-5 sm:p-7 space-y-5 ${glassCard}`}>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <div className={`font-mono text-[10px] uppercase tracking-wider ${mutedText}`}>MODULE 01 // DAILY EXECUTION</div>
@@ -1979,211 +2195,337 @@ Schema:
                       </button>
                     </div>
 
-                    <div className={`p-4 ${glassSubtle}`}>
+                    <div className={`p-3.5 rounded-none border ${isDark ? "border-white/15 bg-black/30" : "border-zinc-400 bg-white/80"}`}>
                       <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider mb-2">
                         <span>CYCLE PROGRESS: {todayRoutineProgressPct}% EXECUTED</span>
                         <span>{todayRoutineCompletedCount}/{todayRoutines.length} COMPLETED</span>
                       </div>
-                      <div className={`w-full h-2.5 rounded-full overflow-hidden ${isDark ? "bg-black/40 border border-white/10" : "bg-zinc-200"}`}>
-                        <div className="h-full rounded-full bg-gradient-to-r from-sky-400 via-emerald-400 to-teal-400 transition-all duration-500" style={{ width: `${todayRoutineProgressPct}%` }} />
+                      <div className={`w-full h-2.5 overflow-hidden ${isDark ? "bg-black/50 border border-white/15" : "bg-zinc-200 border border-zinc-300"}`}>
+                        <div className="h-full bg-gradient-to-r from-sky-400 via-emerald-400 to-teal-400 transition-all duration-500" style={{ width: `${todayRoutineProgressPct}%` }} />
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-                      <div className="md:col-span-7 space-y-3">
-                        <div className="flex justify-between border-b pb-2 border-white/10">
-                          <span className="font-mono text-xs font-bold uppercase text-sky-400">CHRONO TIMED</span>
-                          <span className={`font-mono text-[10px] uppercase ${mutedText}`}>{todayTimedRoutines.length} BLOCKS</span>
+                    <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+                      <div className="xl:col-span-7 space-y-2">
+                        <div className="flex justify-between items-center font-mono text-[11px] uppercase">
+                          <span className="font-bold text-sky-400">CHRONO TIMED</span>
+                          <span className={mutedText}>{todayTimedRoutines.length} BLOCKS</span>
                         </div>
-                        {todayTimedRoutines.length === 0 ? (
-                          <div className={`p-5 font-mono text-xs uppercase ${glassSubtle} ${mutedText}`}>NO TIMED ROUTINES SCHEDULED TODAY.</div>
-                        ) : (
-                          <div className="space-y-2.5">
-                            {todayTimedRoutines.map((r) => {
-                              const done = (r.completedDates || []).includes(todayStr);
-                              return (
-                                <div key={r.id} className={`grid grid-cols-[64px_1fr_auto] items-center gap-3 p-3 rounded-xl border border-l-4 ${
-                                  done ? "border-emerald-500/40 border-l-emerald-500 bg-emerald-500/10 opacity-65" : r.energy === "high" ? "border-l-amber-400 border-white/10 bg-white/[0.03]" : "border-l-yellow-300 border-white/10 bg-white/[0.03]"
-                                }`}>
-                                  <div className={`font-mono text-xs font-bold text-center py-2 rounded-lg border ${isDark ? "border-white/10 bg-black/30" : "border-zinc-300 bg-white"}`}>{r.timeOfDay}</div>
-                                  <button onClick={() => toggleRoutineComplete(r.id, todayStr)} className="flex items-center gap-3 text-left min-w-0 min-h-[44px]">
-                                    <span className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 ${done ? "border-emerald-400 bg-emerald-400 text-zinc-950" : "border-zinc-500"}`}>{done && <SvgIcon name="check" size={12} />}</span>
-                                    <div className="min-w-0">
-                                      <div className={`font-bold text-sm truncate ${done ? "line-through" : ""}`}>{r.title}</div>
-                                      <div className={`font-mono text-[10px] uppercase ${mutedText}`}>{r.sector}{r.subject ? ` • ${r.subject}` : ""}</div>
-                                    </div>
-                                  </button>
-                                  <button onClick={() => rolloverRoutineToTomorrow(r.id)} title="Smart Rollover" className={`p-2.5 border ${secondaryBtn}`}>
-                                    <SvgIcon name="fastForward" size={14} />
-                                  </button>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
+                        <div className={`overflow-x-auto rounded-none border ${isDark ? "border-white/20" : "border-zinc-400"}`}>
+                          <table className="w-full border-collapse text-left">
+                            <thead>
+                              <tr className={isDark ? "bg-white/[0.06] border-b border-white/20" : "bg-zinc-200/80 border-b border-zinc-400"}>
+                                <th className={`p-2.5 font-mono text-[10px] uppercase border-r w-20 ${isDark ? "border-white/15" : "border-zinc-300"}`}>TIME</th>
+                                <th className={`p-2.5 font-mono text-[10px] uppercase border-r ${isDark ? "border-white/15" : "border-zinc-300"}`}>TASK</th>
+                                <th className="p-2.5 font-mono text-[10px] uppercase w-24 text-center">ACTION</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {todayTimedRoutines.length === 0 ? (
+                                <tr>
+                                  <td colSpan={3} className={`p-4 font-mono text-xs uppercase text-center ${mutedText}`}>NO TIMED ROUTINES SCHEDULED TODAY.</td>
+                                </tr>
+                              ) : todayTimedRoutines.map((r) => {
+                                const done = (r.completedDates || []).includes(todayStr);
+                                return (
+                                  <tr key={r.id} className={`border-b last:border-b-0 ${isDark ? "border-white/15" : "border-zinc-300"} ${done ? "bg-emerald-500/10 opacity-65" : isDark ? "bg-black/25 hover:bg-white/[0.04]" : "bg-white hover:bg-zinc-50"}`}>
+                                    <td className={`p-2.5 font-mono text-xs font-bold border-r align-middle ${isDark ? "border-white/15" : "border-zinc-300"}`}>{r.timeOfDay}</td>
+                                    <td className={`p-2.5 border-r align-middle ${isDark ? "border-white/15" : "border-zinc-300"}`}>
+                                      <button onClick={() => toggleRoutineComplete(r.id, todayStr)} className="w-full flex items-center gap-2.5 text-left min-h-[38px]">
+                                        <span className={`w-5 h-5 rounded-none border flex items-center justify-center shrink-0 ${done ? "border-emerald-400 bg-emerald-400 text-zinc-950" : "border-zinc-500"}`}>{done && <SvgIcon name="check" size={12} />}</span>
+                                        <div className="min-w-0">
+                                          <div className={`font-bold text-sm truncate ${done ? "line-through" : ""}`}>{r.title}</div>
+                                          <div className={`font-mono text-[10px] uppercase ${mutedText}`}>{r.sector}{r.subject ? ` • ${r.subject}` : ""}</div>
+                                        </div>
+                                      </button>
+                                    </td>
+                                    <td className="p-2 text-center align-middle">
+                                      <button onClick={() => rolloverRoutineToTomorrow(r.id)} title="Smart Rollover" className={`px-2.5 py-2 rounded-none border font-mono text-[10px] uppercase inline-flex items-center justify-center ${isDark ? "border-white/20 bg-white/[0.05] hover:bg-white/[0.12]" : "border-zinc-400 bg-white hover:bg-zinc-100"}`}>
+                                        <SvgIcon name="fastForward" size={14} />
+                                      </button>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
                       </div>
 
-                      <div className="md:col-span-5 space-y-3">
-                        <div className="flex justify-between border-b pb-2 border-white/10">
-                          <span className="font-mono text-xs font-bold uppercase text-emerald-400">FLEXIBLE UNTIMED</span>
-                          <span className={`font-mono text-[10px] uppercase ${mutedText}`}>{todayUntimedRoutines.length} TASKS</span>
+                      <div className="xl:col-span-5 space-y-2">
+                        <div className="flex justify-between items-center font-mono text-[11px] uppercase">
+                          <span className="font-bold text-emerald-400">FLEXIBLE UNTIMED</span>
+                          <span className={mutedText}>{todayUntimedRoutines.length} TASKS</span>
                         </div>
-                        {todayUntimedRoutines.length === 0 ? (
-                          <div className={`p-5 font-mono text-xs uppercase ${glassSubtle} ${mutedText}`}>NO UNTIMED ROUTINES DUE TODAY.</div>
-                        ) : (
-                          <div className="space-y-2.5">
-                            {todayUntimedRoutines.map((r) => {
-                              const done = (r.completedDates || []).includes(todayStr);
-                              return (
-                                <div key={r.id} className={`flex items-center justify-between gap-2 p-3 rounded-xl border border-l-4 ${
-                                  done ? "border-emerald-500/40 border-l-emerald-500 bg-emerald-500/10 opacity-65" : r.energy === "high" ? "border-l-amber-400 border-white/10 bg-white/[0.03]" : "border-l-yellow-300 border-white/10 bg-white/[0.03]"
-                                }`}>
-                                  <button onClick={() => toggleRoutineComplete(r.id, todayStr)} className="flex items-center gap-3 text-left min-w-0 flex-1 min-h-[44px]">
-                                    <span className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 ${done ? "border-emerald-400 bg-emerald-400 text-zinc-950" : "border-zinc-500"}`}>{done && <SvgIcon name="check" size={12} />}</span>
-                                    <div className="min-w-0"><div className={`font-bold text-sm truncate ${done ? "line-through" : ""}`}>{r.title}</div></div>
-                                  </button>
-                                  <button onClick={() => rolloverRoutineToTomorrow(r.id)} title="Smart Rollover" className={`p-2.5 border shrink-0 ${secondaryBtn}`}>
-                                    <SvgIcon name="fastForward" size={14} />
-                                  </button>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
+                        <div className={`overflow-x-auto rounded-none border ${isDark ? "border-white/20" : "border-zinc-400"}`}>
+                          <table className="w-full border-collapse text-left">
+                            <thead>
+                              <tr className={isDark ? "bg-white/[0.06] border-b border-white/20" : "bg-zinc-200/80 border-b border-zinc-400"}>
+                                <th className={`p-2.5 font-mono text-[10px] uppercase border-r ${isDark ? "border-white/15" : "border-zinc-300"}`}>TASK</th>
+                                <th className="p-2.5 font-mono text-[10px] uppercase w-16 text-center">NEXT</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {todayUntimedRoutines.length === 0 ? (
+                                <tr>
+                                  <td colSpan={2} className={`p-4 font-mono text-xs uppercase text-center ${mutedText}`}>NO UNTIMED ROUTINES DUE TODAY.</td>
+                                </tr>
+                              ) : todayUntimedRoutines.map((r) => {
+                                const done = (r.completedDates || []).includes(todayStr);
+                                return (
+                                  <tr key={r.id} className={`border-b last:border-b-0 ${isDark ? "border-white/15" : "border-zinc-300"} ${done ? "bg-emerald-500/10 opacity-65" : isDark ? "bg-black/25 hover:bg-white/[0.04]" : "bg-white hover:bg-zinc-50"}`}>
+                                    <td className={`p-2.5 border-r align-middle ${isDark ? "border-white/15" : "border-zinc-300"}`}>
+                                      <button onClick={() => toggleRoutineComplete(r.id, todayStr)} className="w-full flex items-center gap-2.5 text-left min-h-[38px]">
+                                        <span className={`w-5 h-5 rounded-none border flex items-center justify-center shrink-0 ${done ? "border-emerald-400 bg-emerald-400 text-zinc-950" : "border-zinc-500"}`}>{done && <SvgIcon name="check" size={12} />}</span>
+                                        <div className="font-bold text-sm truncate min-w-0">{r.title}</div>
+                                      </button>
+                                    </td>
+                                    <td className="p-2 text-center align-middle">
+                                      <button onClick={() => rolloverRoutineToTomorrow(r.id)} title="Smart Rollover" className={`px-2.5 py-2 rounded-none border font-mono text-[10px] uppercase inline-flex items-center justify-center ${isDark ? "border-white/20 bg-white/[0.05] hover:bg-white/[0.12]" : "border-zinc-400 bg-white hover:bg-zinc-100"}`}>
+                                        <SvgIcon name="fastForward" size={14} />
+                                      </button>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
                       </div>
                     </div>
                   </section>
 
-                  {/* 2. Deadlines with Inline Quick-Add Strip & One-Tap Done */}
-                  <section className={`p-5 sm:p-8 space-y-5 ${glassCard}`}>
+                  {/* 2. Switchable Spreadsheet Panel: HW LIST <-> TIMETABLE EVENTS & EXAMS */}
+                  <section className={`p-5 sm:p-7 space-y-5 ${glassCard}`}>
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <div className={`font-mono text-[10px] uppercase tracking-wider ${mutedText}`}>PRIORITY RADAR // GRADING &amp; DEADLINES</div>
-                        <h2 className="font-black uppercase tracking-tight text-xl">UPCOMING PRIORITY DEADLINES</h2>
+                      <div className="space-y-1">
+                        <div className={`font-mono text-[10px] uppercase tracking-wider ${mutedText}`}>ACADEMIC LEDGER // CHRONOLOGICAL SPREADSHEET</div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <LiquidSegmentGroup
+                            options={[
+                              {
+                                value: "hw",
+                                label: `HW LIST (${hwEvents.filter((e) => !e.completed).length})`,
+                                icon: "checkSquare",
+                                tintClass: isDark ? "bg-sky-500/35 border-sky-400/60" : "bg-zinc-950 border-zinc-950",
+                              },
+                              {
+                                value: "events",
+                                label: `EVENTS & EXAMS (${nonHwEvents.filter((e) => !e.completed).length})`,
+                                icon: "calendar",
+                                tintClass: isDark ? "bg-amber-500/35 border-amber-400/60" : "bg-zinc-950 border-zinc-950",
+                              },
+                            ]}
+                            value={homeFeedTab}
+                            onChange={(val) => {
+                              setHomeFeedTab(val);
+                              setQaCategory(val === "hw" ? "Homework" : "Exam");
+                            }}
+                            isDark={isDark}
+                            className="inline-flex items-center gap-1"
+                            buttonClassName="px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider"
+                          />
+                        </div>
                       </div>
-                      <button onClick={() => openEventCreator(todayStr, "")} className={`px-4 py-2 font-mono text-xs font-bold uppercase flex items-center gap-1.5 ${primaryBtn}`}>
+                      <button
+                        onClick={() => openEventCreator(todayStr, "", homeFeedTab === "hw" ? "Homework" : "Exam")}
+                        className={`px-4 py-2 rounded-none border font-mono text-xs font-bold uppercase flex items-center gap-1.5 ${isDark ? "border-white bg-white text-zinc-950 hover:bg-zinc-200" : "border-zinc-950 bg-zinc-950 text-white hover:bg-zinc-800"}`}
+                      >
                         <SvgIcon name="plus" size={14} />
-                        <span>DETAILED EVENT</span>
+                        <span>DETAILED {homeFeedTab === "hw" ? "HW" : "EVENT"}</span>
                       </button>
                     </div>
 
-                    {/* Inline Quick-Add Strip (Touch-friendly) */}
-                    <form onSubmit={handleQuickAddDeadline} className={`p-3 grid grid-cols-1 sm:grid-cols-12 gap-2 ${glassSubtle}`}>
+                    {/* Inline Quick-Add Strip (Formal Hard-Corner Row, NO priority selector) */}
+                    <form onSubmit={handleQuickAddDeadline} className={`grid grid-cols-1 sm:grid-cols-12 border ${isDark ? "border-white/25 bg-black/40" : "border-zinc-400 bg-white"}`}>
+                      <select
+                        value={qaCategory}
+                        onChange={(e) => setQaCategory(e.target.value)}
+                        className={`sm:col-span-2 px-3 py-2.5 rounded-none font-mono text-xs font-bold uppercase border-b sm:border-b-0 sm:border-r focus:outline-none min-h-[44px] ${isDark ? "bg-black/60 border-white/20 text-zinc-100" : "bg-zinc-50 border-zinc-300 text-zinc-900"}`}
+                      >
+                        <option value="Homework">HOMEWORK</option>
+                        <option value="Project">PROJECT</option>
+                        <option value="Exam">EXAM</option>
+                        <option value="General">EVENT</option>
+                      </select>
                       <input
                         type="text"
-                        placeholder="QUICK ADD DEADLINE / TASK..."
+                        list="hermes-subjects-list"
+                        placeholder="SUBJECT..."
+                        value={qaSubject}
+                        onChange={(e) => setQaSubject(e.target.value)}
+                        className={`sm:col-span-3 px-3 py-2.5 rounded-none font-bold text-sm uppercase border-b sm:border-b-0 sm:border-r focus:outline-none min-h-[44px] ${isDark ? "bg-transparent border-white/20 text-white placeholder:text-zinc-500" : "bg-white border-zinc-300 text-zinc-950 placeholder:text-zinc-400"}`}
+                      />
+                      <datalist id="hermes-subjects-list">
+                        {subjectCatalog.map((s) => <option key={s.name} value={s.name} />)}
+                      </datalist>
+                      <input
+                        type="text"
+                        placeholder={homeFeedTab === "hw" ? "HW DESCRIPTION..." : "EVENT / EXAM TITLE..."}
                         value={qaTitle}
                         onChange={(e) => setQaTitle(e.target.value)}
-                        className={`sm:col-span-5 px-3 py-2 ${inputSurface}`}
+                        className={`sm:col-span-3 px-3 py-2.5 rounded-none text-sm border-b sm:border-b-0 sm:border-r focus:outline-none min-h-[44px] ${isDark ? "bg-transparent border-white/20 text-white placeholder:text-zinc-500" : "bg-white border-zinc-300 text-zinc-950 placeholder:text-zinc-400"}`}
                       />
                       <input
                         type="date"
                         value={qaDate}
                         onChange={(e) => setQaDate(e.target.value)}
-                        className={`sm:col-span-3 px-3 py-2 font-mono ${inputSurface}`}
+                        className={`sm:col-span-2 px-2.5 py-2.5 rounded-none font-mono text-xs border-b sm:border-b-0 sm:border-r focus:outline-none min-h-[44px] ${isDark ? "bg-transparent border-white/20 text-zinc-100" : "bg-white border-zinc-300 text-zinc-900"}`}
                       />
-                      <select
-                        value={qaPriority}
-                        onChange={(e) => {
-                          setQaPriority(e.target.value);
-                          setQaCategory(e.target.value === "Critical" ? "Exam" : e.target.value === "High" ? "Project" : "Homework");
-                        }}
-                        className={`sm:col-span-2 px-2.5 py-2 font-mono text-xs ${inputSurface}`}
-                      >
-                        <option value="Critical">CRITICAL</option>
-                        <option value="High">HIGH</option>
-                        <option value="Medium">MEDIUM</option>
-                        <option value="Low">LOW</option>
-                      </select>
-                      <button type="submit" className={`sm:col-span-2 px-3 py-2 font-mono text-xs font-bold uppercase ${primaryBtn}`}>
-                        QUICK ADD
+                      <button type="submit" className={`sm:col-span-2 px-3 py-2.5 rounded-none font-mono text-xs font-bold uppercase min-h-[44px] ${isDark ? "bg-sky-400 text-zinc-950 hover:bg-sky-300" : "bg-zinc-950 text-white hover:bg-zinc-800"}`}>
+                        + LOG
                       </button>
                     </form>
 
-                    {/* Liquid Flowing Priority Filter Bar */}
-                    <div className="overflow-x-auto pb-1">
-                      <LiquidSegmentGroup
-                        options={priorityFilterOptions}
-                        value={priorityFilter}
-                        onChange={setPriorityFilter}
-                        isDark={isDark}
-                        className="inline-flex items-center gap-1 min-w-max"
-                        buttonClassName="px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider"
-                      />
-                    </div>
-
-                    {filteredEvents.length === 0 ? (
-                      <div className={`p-6 font-mono text-xs uppercase tracking-wider ${glassSubtle} ${mutedText}`}>
-                        {sortedEvents.length === 0
-                          ? "ZERO DEADLINES LOGGED. USE THE QUICK ADD STRIP ABOVE TO ADD ONE IN 2 TAPS."
-                          : `NO ${priorityFilter.toUpperCase()} PRIORITY DEADLINES.`}
-                      </div>
-                    ) : (
-                      <div className="space-y-3">
-                        {filteredEvents.map((ev) => {
-                          const pTheme = getPriorityTheme(ev.priority, ev.category, isDark);
-                          const isDone = Boolean(ev.completed);
-                          return (
-                            <div
-                              key={ev.id}
-                              className={`p-4 rounded-xl border backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all ${
-                                isDone
-                                  ? "border-emerald-500/35 border-l-4 border-l-emerald-500 bg-emerald-500/[0.06] opacity-60"
-                                  : `${pTheme.borderLeft} ${pTheme.card}`
-                              }`}
-                            >
-                              <div className="flex items-start gap-3 min-w-0 flex-1">
-                                {/* One-Tap Done Toggle */}
-                                <button
-                                  onClick={() => toggleEventCompleted(ev.id)}
-                                  title={isDone ? "Mark Undone" : "One-Tap Done"}
-                                  className={`mt-0.5 px-2.5 py-2 rounded-lg border font-mono text-[10px] font-bold uppercase flex items-center gap-1 shrink-0 min-h-[40px] ${
-                                    isDone
-                                      ? "border-emerald-400 bg-emerald-400 text-zinc-950"
-                                      : secondaryBtn
-                                  }`}
-                                >
-                                  <SvgIcon name="check" size={13} />
-                                  <span>{isDone ? "DONE" : "MARK"}</span>
-                                </button>
-
-                                <div className="space-y-1.5 min-w-0">
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <span className={`w-2.5 h-2.5 rounded-full ${isDone ? "bg-emerald-400" : pTheme.dot}`} />
-                                    <span className={`px-2 py-0.5 rounded-md border font-mono text-[10px] font-bold uppercase ${pTheme.badge}`}>
-                                      {ev.category.toUpperCase()} • {pTheme.level.toUpperCase()}
-                                    </span>
-                                    <span className={`font-mono text-[11px] uppercase ${mutedText}`}>{ev.date} @ {ev.time || "09:00"}</span>
-                                    <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase border ${isDark ? "border-white/15 bg-black/30 text-zinc-100" : "border-zinc-300 bg-white text-zinc-900"}`}>
+                    {/* Hard-Corner Spreadsheet List */}
+                    {homeFeedTab === "hw" ? (
+                      <div className={`overflow-x-auto rounded-none border ${isDark ? "border-white/25" : "border-zinc-400"}`}>
+                        <table className="w-full min-w-[680px] border-collapse text-left">
+                          <thead>
+                            <tr className={isDark ? "bg-white/[0.08] border-b border-white/25" : "bg-zinc-200 border-b border-zinc-400"}>
+                              <th className={`p-3 font-mono text-[11px] font-bold uppercase tracking-wider border-r w-52 ${isDark ? "border-white/20" : "border-zinc-400"}`}>SUBJECT</th>
+                              <th className={`p-3 font-mono text-[11px] font-bold uppercase tracking-wider border-r ${isDark ? "border-white/20" : "border-zinc-400"}`}>HOMEWORK TASK</th>
+                              <th className={`p-3 font-mono text-[11px] font-bold uppercase tracking-wider border-r w-40 ${isDark ? "border-white/20" : "border-zinc-400"}`}>DUE DATE</th>
+                              <th className={`p-3 font-mono text-[11px] font-bold uppercase tracking-wider border-r w-28 text-center ${isDark ? "border-white/20" : "border-zinc-400"}`}>STATUS</th>
+                              <th className="p-3 font-mono text-[11px] font-bold uppercase tracking-wider w-14 text-center">DEL</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {hwEvents.length === 0 ? (
+                              <tr>
+                                <td colSpan={5} className={`p-6 font-mono text-xs uppercase text-center ${mutedText}`}>
+                                  NO HOMEWORK LOGGED. TAP ANY CLASS ON THE TIMETABLE OR USE THE QUICK BAR ABOVE.
+                                </td>
+                              </tr>
+                            ) : hwEvents.map((ev, idx) => {
+                              const isDone = Boolean(ev.completed);
+                              const zebra = idx % 2 === 1 ? (isDark ? "bg-white/[0.02]" : "bg-zinc-50") : (isDark ? "bg-black/25" : "bg-white");
+                              return (
+                                <tr key={ev.id} className={`border-b last:border-b-0 ${isDark ? "border-white/15" : "border-zinc-300"} ${isDone ? "bg-emerald-500/10 opacity-55" : zebra}`}>
+                                  <td className={`p-3.5 border-r align-middle ${isDark ? "border-white/15" : "border-zinc-300"}`}>
+                                    <div className={`font-black uppercase tracking-tight text-lg sm:text-xl leading-tight ${isDark ? "text-sky-300" : "text-zinc-950"}`}>
+                                      {ev.subject || "GENERAL"}
+                                    </div>
+                                    {ev.periodLabel && (
+                                      <div className={`font-mono text-[10px] uppercase mt-0.5 ${mutedText}`}>{ev.periodLabel}</div>
+                                    )}
+                                  </td>
+                                  <td className={`p-3.5 border-r align-middle ${isDark ? "border-white/15" : "border-zinc-300"}`}>
+                                    <div className={`font-semibold text-sm sm:text-base ${isDone ? "line-through" : ""}`}>{ev.title}</div>
+                                    {ev.description && <div className={`font-mono text-xs mt-0.5 ${mutedText}`}>{ev.description}</div>}
+                                  </td>
+                                  <td className={`p-3.5 border-r align-middle font-mono text-xs ${isDark ? "border-white/15" : "border-zinc-300"}`}>
+                                    <div className="font-bold">{ev.date}</div>
+                                    <span className={`inline-block mt-1 px-1.5 py-0.5 rounded-none border text-[10px] font-bold uppercase ${isDone ? "border-emerald-400/50 text-emerald-300" : diffDays(todayStr, ev.date) <= 0 ? "border-rose-400/60 bg-rose-500/15 text-rose-300" : isDark ? "border-white/20 text-zinc-300" : "border-zinc-400 text-zinc-800"}`}>
                                       {isDone ? "COMPLETED" : getRelativeCountdownLabel(ev.date)}
                                     </span>
-                                    {ev.weightPct && (
-                                      <span className="px-2 py-0.5 rounded-md font-mono text-[10px] font-bold border border-amber-400/50 bg-amber-500/15 text-amber-300">
-                                        {ev.weightPct}% GRADE
-                                      </span>
+                                  </td>
+                                  <td className={`p-2.5 border-r align-middle text-center ${isDark ? "border-white/15" : "border-zinc-300"}`}>
+                                    <button
+                                      onClick={() => toggleEventCompleted(ev.id)}
+                                      className={`w-full px-2.5 py-2 rounded-none border font-mono text-[11px] font-bold uppercase inline-flex items-center justify-center gap-1 min-h-[40px] ${
+                                        isDone
+                                          ? "border-emerald-400 bg-emerald-400 text-zinc-950"
+                                          : isDark
+                                          ? "border-white/25 bg-white/[0.06] text-zinc-100 hover:bg-white/[0.14]"
+                                          : "border-zinc-400 bg-white text-zinc-900 hover:bg-zinc-100"
+                                      }`}
+                                    >
+                                      <SvgIcon name="check" size={13} />
+                                      <span>{isDone ? "DONE" : "MARK"}</span>
+                                    </button>
+                                  </td>
+                                  <td className="p-2.5 align-middle text-center">
+                                    <button onClick={() => deleteEvent(ev.id)} title="Delete HW" className={`p-2 rounded-none border inline-flex items-center justify-center ${isDark ? "border-white/20 hover:border-rose-400 hover:text-rose-400" : "border-zinc-300 hover:border-rose-600 hover:text-rose-600"}`}>
+                                      <SvgIcon name="trash2" size={14} />
+                                    </button>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : (
+                      <div className={`overflow-x-auto rounded-none border ${isDark ? "border-white/25" : "border-zinc-400"}`}>
+                        <table className="w-full min-w-[720px] border-collapse text-left">
+                          <thead>
+                            <tr className={isDark ? "bg-white/[0.08] border-b border-white/25" : "bg-zinc-200 border-b border-zinc-400"}>
+                              <th className={`p-3 font-mono text-[11px] font-bold uppercase tracking-wider border-r w-28 ${isDark ? "border-white/20" : "border-zinc-400"}`}>TYPE</th>
+                              <th className={`p-3 font-mono text-[11px] font-bold uppercase tracking-wider border-r w-48 ${isDark ? "border-white/20" : "border-zinc-400"}`}>SUBJECT</th>
+                              <th className={`p-3 font-mono text-[11px] font-bold uppercase tracking-wider border-r ${isDark ? "border-white/20" : "border-zinc-400"}`}>EVENT / DEADLINE</th>
+                              <th className={`p-3 font-mono text-[11px] font-bold uppercase tracking-wider border-r w-40 ${isDark ? "border-white/20" : "border-zinc-400"}`}>DATE &amp; TIME</th>
+                              <th className={`p-3 font-mono text-[11px] font-bold uppercase tracking-wider border-r w-28 text-center ${isDark ? "border-white/20" : "border-zinc-400"}`}>STATUS</th>
+                              <th className="p-3 font-mono text-[11px] font-bold uppercase tracking-wider w-14 text-center">DEL</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {nonHwEvents.length === 0 ? (
+                              <tr>
+                                <td colSpan={6} className={`p-6 font-mono text-xs uppercase text-center ${mutedText}`}>
+                                  NO EXAMS, PROJECTS, OR EVENTS LOGGED.
+                                </td>
+                              </tr>
+                            ) : nonHwEvents.map((ev, idx) => {
+                              const isDone = Boolean(ev.completed);
+                              const zebra = idx % 2 === 1 ? (isDark ? "bg-white/[0.02]" : "bg-zinc-50") : (isDark ? "bg-black/25" : "bg-white");
+                              const catStyle = getCategoryHighlightStyle(ev.category, isDark);
+                              return (
+                                <tr key={ev.id} className={`border-b last:border-b-0 ${isDark ? "border-white/15" : "border-zinc-300"} ${isDone ? "bg-emerald-500/10 opacity-55" : zebra}`}>
+                                  <td className={`p-3 border-r align-middle ${isDark ? "border-white/15" : "border-zinc-300"}`}>
+                                    <span
+                                      className="inline-block px-2 py-1 rounded-none border font-mono text-[10px] font-bold uppercase"
+                                      style={{ backgroundColor: catStyle.pillBg, borderColor: catStyle.border, color: catStyle.text }}
+                                    >
+                                      {ev.category}
+                                    </span>
+                                  </td>
+                                  <td className={`p-3.5 border-r align-middle ${isDark ? "border-white/15" : "border-zinc-300"}`}>
+                                    <div className="font-black uppercase tracking-tight text-lg leading-tight">
+                                      {ev.subject || "GENERAL"}
+                                    </div>
+                                  </td>
+                                  <td className={`p-3.5 border-r align-middle ${isDark ? "border-white/15" : "border-zinc-300"}`}>
+                                    <div className={`font-semibold text-sm sm:text-base ${isDone ? "line-through" : ""}`}>{ev.title}</div>
+                                    {(ev.weightPct || ev.gradeScore) && (
+                                      <div className="flex flex-wrap gap-1.5 mt-1 font-mono text-[10px]">
+                                        {ev.weightPct && <span className="px-1.5 py-0.5 border border-amber-400/50 text-amber-300 font-bold">{ev.weightPct}% GRADE</span>}
+                                        {ev.gradeScore && <span className="px-1.5 py-0.5 border border-emerald-400/50 text-emerald-300 font-bold">SCORE: {ev.gradeScore}</span>}
+                                      </div>
                                     )}
-                                    {ev.gradeScore && (
-                                      <span className="px-2 py-0.5 rounded-md font-mono text-[10px] font-bold border border-emerald-400/50 bg-emerald-500/15 text-emerald-300">
-                                        SCORE: {ev.gradeScore}
-                                      </span>
-                                    )}
-                                    {ev.subject && (
-                                      <span className="px-2 py-0.5 rounded-md font-mono text-[10px] uppercase font-bold border border-white/20 bg-white/10">
-                                        {ev.subject}
-                                      </span>
-                                    )}
-                                  </div>
-                                  <div className={`font-bold text-base uppercase tracking-tight ${isDone ? "line-through" : ""}`}>{ev.title}</div>
-                                  {ev.description && <p className={`font-mono text-xs ${mutedText}`}>{ev.description}</p>}
-                                </div>
-                              </div>
-
-                              <button onClick={() => deleteEvent(ev.id)} title="Delete Deadline" className={`p-2.5 border self-end sm:self-center ${secondaryBtn} hover:border-rose-400 hover:text-rose-400`}>
-                                <SvgIcon name="trash2" size={14} />
-                              </button>
-                            </div>
-                          );
-                        })}
+                                    {ev.description && <div className={`font-mono text-xs mt-0.5 ${mutedText}`}>{ev.description}</div>}
+                                  </td>
+                                  <td className={`p-3.5 border-r align-middle font-mono text-xs ${isDark ? "border-white/15" : "border-zinc-300"}`}>
+                                    <div className="font-bold">{ev.date} @ {ev.time || "09:00"}</div>
+                                    <span className={`inline-block mt-1 px-1.5 py-0.5 rounded-none border text-[10px] font-bold uppercase ${isDone ? "border-emerald-400/50 text-emerald-300" : isDark ? "border-white/20 text-zinc-300" : "border-zinc-400 text-zinc-800"}`}>
+                                      {isDone ? "COMPLETED" : getRelativeCountdownLabel(ev.date)}
+                                    </span>
+                                  </td>
+                                  <td className={`p-2.5 border-r align-middle text-center ${isDark ? "border-white/15" : "border-zinc-300"}`}>
+                                    <button
+                                      onClick={() => toggleEventCompleted(ev.id)}
+                                      className={`w-full px-2.5 py-2 rounded-none border font-mono text-[11px] font-bold uppercase inline-flex items-center justify-center gap-1 min-h-[40px] ${
+                                        isDone
+                                          ? "border-emerald-400 bg-emerald-400 text-zinc-950"
+                                          : isDark
+                                          ? "border-white/25 bg-white/[0.06] text-zinc-100 hover:bg-white/[0.14]"
+                                          : "border-zinc-400 bg-white text-zinc-900 hover:bg-zinc-100"
+                                      }`}
+                                    >
+                                      <SvgIcon name="check" size={13} />
+                                      <span>{isDone ? "DONE" : "MARK"}</span>
+                                    </button>
+                                  </td>
+                                  <td className="p-2.5 align-middle text-center">
+                                    <button onClick={() => deleteEvent(ev.id)} title="Delete Event" className={`p-2 rounded-none border inline-flex items-center justify-center ${isDark ? "border-white/20 hover:border-rose-400 hover:text-rose-400" : "border-zinc-300 hover:border-rose-600 hover:text-rose-600"}`}>
+                                      <SvgIcon name="trash2" size={14} />
+                                    </button>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
                       </div>
                     )}
                   </section>
@@ -2191,62 +2533,89 @@ Schema:
 
                 {/* RIGHT RAIL */}
                 <div className="lg:col-span-4 space-y-6 sm:space-y-8">
-                  <section className={`p-5 sm:p-8 space-y-5 ${glassCard}`}>
+                  <section className={`p-5 sm:p-7 space-y-4 ${glassCard}`}>
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <div className={`font-mono text-[10px] uppercase tracking-wider ${mutedText}`}>TODAY&apos;S CLASSES &amp; CLUBS</div>
-                        <h2 className="font-black uppercase tracking-tight text-lg">SCHEDULE &amp; HW CHECK</h2>
+                        <div className={`font-mono text-[10px] uppercase tracking-wider ${mutedText}`}>TODAY&apos;S TIMETABLE BLOCKS</div>
+                        <h2 className="font-black uppercase tracking-tight text-lg">TODAY&apos;S CLASSES</h2>
                       </div>
-                      <span className={`px-2.5 py-1 rounded-lg border font-mono text-[10px] font-bold uppercase ${
+                      <span className={`px-2.5 py-1 rounded-none border font-mono text-[10px] font-bold uppercase ${
                         todayClasses.length > 0 && todayHwDoneCount === todayClasses.length
                           ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-300"
-                          : glassSubtle
+                          : isDark ? "border-white/20 bg-white/[0.05]" : "border-zinc-400 bg-white"
                       }`}>
                         {todayHwDoneCount}/{todayClasses.length} DONE
                       </span>
                     </div>
 
-                    {todayClasses.length === 0 ? (
-                      <div className={`p-5 font-mono text-xs uppercase ${glassSubtle} ${mutedText}`}>
-                        NO CLASSES OR CLUBS SCHEDULED FOR {fullDayName.toUpperCase()}.
-                      </div>
-                    ) : (
-                      <div className="space-y-2.5">
-                        {todayClasses.map((slot) => {
-                          const done = todayHwChecks.includes(slot.id);
-                          const imp = getImportanceStyle(slot.importance || subjectImportanceMap[slot.title] || 3);
-                          return (
-                            <button
-                              key={slot.id}
-                              onClick={() => toggleHomeworkCheck(todayStr, slot.id)}
-                              className={`w-full p-3 rounded-xl border flex items-center justify-between gap-3 text-left min-h-[52px] ${
-                                done
-                                  ? "border-emerald-500/45 bg-emerald-500/12"
-                                  : isDark
-                                  ? "border-white/10 bg-white/[0.03] hover:border-white/25"
-                                  : "border-zinc-300 bg-white/80"
-                              }`}
-                            >
-                              <div className="flex items-center gap-3 min-w-0">
-                                <span className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 ${done ? "border-emerald-400 bg-emerald-400 text-zinc-950" : "border-zinc-500"}`}>
-                                  {done && <SvgIcon name="check" size={12} />}
-                                </span>
-                                <span className="w-2 h-8 rounded-full shrink-0" style={{ backgroundColor: imp.bg, border: `1px solid ${imp.border}` }} />
-                                <div className="min-w-0">
-                                  <div className={`font-bold text-sm uppercase truncate ${done ? "line-through opacity-70" : ""}`}>{slot.title}</div>
-                                  <div className={`font-mono text-[10px] uppercase ${mutedText}`}>
-                                    P{slot.period} • {slot.startTime}–{slot.endTime} {slot.entryType && slot.entryType !== "Class" ? `• ${slot.entryType}` : ""}
-                                  </div>
-                                </div>
-                              </div>
-                              <span className={`px-2 py-0.5 rounded-md border font-mono text-[9px] font-bold uppercase shrink-0 ${done ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-300" : "border-amber-400/40 bg-amber-500/15 text-amber-300"}`}>
-                                {done ? "DONE ✓" : "PENDING"}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
+                    {(() => {
+                      const todayFused = buildFusedDayBlocks(activeTimetable, todayWeekday).orderedBlocks;
+                      if (todayFused.length === 0) {
+                        return (
+                          <div className={`p-5 rounded-none border font-mono text-xs uppercase ${isDark ? "border-white/15 bg-black/25" : "border-zinc-300 bg-white"} ${mutedText}`}>
+                            NO CLASSES OR CLUBS SCHEDULED FOR {fullDayName.toUpperCase()}.
+                          </div>
+                        );
+                      }
+                      return (
+                        <div className={`overflow-x-auto rounded-none border ${isDark ? "border-white/25" : "border-zinc-400"}`}>
+                          <table className="w-full border-collapse text-left">
+                            <thead>
+                              <tr className={isDark ? "bg-white/[0.08] border-b border-white/25" : "bg-zinc-200 border-b border-zinc-400"}>
+                                <th className={`p-2.5 font-mono text-[10px] font-bold uppercase border-r ${isDark ? "border-white/20" : "border-zinc-400"}`}>SUBJECT</th>
+                                <th className={`p-2.5 font-mono text-[10px] font-bold uppercase border-r w-24 ${isDark ? "border-white/20" : "border-zinc-400"}`}>TIME</th>
+                                <th className="p-2.5 font-mono text-[10px] font-bold uppercase w-20 text-center">CHECK</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {todayFused.map((block) => {
+                                const lead = block.lead;
+                                const done = block.groupSlotIds.every((id) => todayHwChecks.includes(id));
+                                const dayJobs = getAssignedJobsForDayBlock(todayStr, block.groupSlotIds, lead.title);
+                                return (
+                                  <tr
+                                    key={lead.id}
+                                    onClick={() => {
+                                      setActiveTimetableCell({
+                                        dateStr: todayStr,
+                                        dayLabel: fullDayName,
+                                        title: lead.title,
+                                        periodLabel: block.periodLabel,
+                                        startTime: block.fullStartTime,
+                                        endTime: block.fullEndTime,
+                                        groupSlotIds: block.groupSlotIds,
+                                        entryType: lead.entryType || "Class",
+                                      });
+                                      setTimetableCellModalOpen(true);
+                                    }}
+                                    style={dayJobs.style && !done ? { backgroundColor: dayJobs.style.bg } : undefined}
+                                    className={`border-b last:border-b-0 cursor-pointer ${isDark ? "border-white/15 hover:bg-white/[0.05]" : "border-zinc-300 hover:bg-zinc-100"} ${done ? "bg-emerald-500/12 opacity-60" : ""}`}
+                                  >
+                                    <td className={`p-3 border-r align-middle ${isDark ? "border-white/15" : "border-zinc-300"}`}>
+                                      <div className={`font-black text-base uppercase leading-tight ${done ? "line-through" : ""}`}>{lead.title}</div>
+                                      <div className={`font-mono text-[10px] uppercase mt-0.5 ${mutedText}`}>
+                                        {block.periodLabel}{dayJobs.jobs.length > 0 ? ` • ${dayJobs.jobs[0].title}` : ""}
+                                      </div>
+                                    </td>
+                                    <td className={`p-2.5 border-r align-middle font-mono text-[11px] ${isDark ? "border-white/15" : "border-zinc-300"}`}>
+                                      {block.fullStartTime}–{block.fullEndTime}
+                                    </td>
+                                    <td className="p-2 text-center align-middle" onClick={(e) => e.stopPropagation()}>
+                                      <button
+                                        onClick={() => toggleHomeworkCheck(todayStr, block.groupSlotIds)}
+                                        className={`w-full py-2 px-2 rounded-none border font-mono text-[10px] font-bold uppercase ${done ? "border-emerald-400 bg-emerald-400 text-zinc-950" : isDark ? "border-white/25 bg-white/[0.06]" : "border-zinc-400 bg-white"}`}
+                                      >
+                                        {done ? "DONE ✓" : "TODO"}
+                                      </button>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      );
+                    })()}
                   </section>
 
                   <section className={`p-5 sm:p-8 space-y-5 ${glassCard}`}>
@@ -2296,7 +2665,7 @@ Schema:
                         {workspace.timetableLocked ? "LOCKED" : "EDIT MODE"}
                       </span>
                     </div>
-                    <h1 className="font-black uppercase tracking-tight text-xl sm:text-2xl mt-1">7-DAY PRIORITY HEATMAP TIMETABLE</h1>
+                    <h1 className="font-black uppercase tracking-tight text-xl sm:text-2xl mt-1">7-DAY OPERATIONAL TIMETABLE</h1>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
@@ -2346,26 +2715,25 @@ Schema:
                   </div>
                 </div>
 
-                {/* Priority Heatmap Scale Legend */}
+                {/* Per-Day Task Highlight Legend */}
                 <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-wider">
-                  <span className={mutedText}>HW / PROJECT PRIORITY:</span>
-                  <span className={`px-2.5 py-1 rounded-md font-bold border ${isDark ? "border-white/15 bg-white/[0.04] text-zinc-300" : "border-zinc-300 bg-white/70 text-zinc-700"}`}>
+                  <span className={mutedText}>DAY ASSIGNMENT:</span>
+                  <span className={`px-2.5 py-1 rounded-none font-bold border ${isDark ? "border-white/15 bg-white/[0.04] text-zinc-300" : "border-zinc-300 bg-white/70 text-zinc-700"}`}>
                     NONE = COLOURLESS
                   </span>
-                  {[1, 2, 4, 5].map((lvl) => {
-                    const st = getImportanceStyle(lvl);
-                    const lbl = lvl === 1 ? "LOW" : lvl === 2 ? "MEDIUM" : lvl === 4 ? "HIGH" : "CRITICAL";
+                  {["Homework", "Project", "Exam"].map((cat) => {
+                    const st = getCategoryHighlightStyle(cat, isDark);
                     return (
                       <span
-                        key={lvl}
-                        className="px-2.5 py-1 rounded-md font-bold border"
+                        key={cat}
+                        className="px-2.5 py-1 rounded-none font-bold border"
                         style={{ backgroundColor: st.bg, color: st.text, borderColor: st.border }}
                       >
-                        {lbl}
+                        {cat.toUpperCase()}
                       </span>
                     );
                   })}
-                  <span className={`ml-auto ${mutedText}`}>CONSECUTIVE SAME-SUBJECT PERIODS AUTO-FUSE</span>
+                  <span className={`ml-auto ${mutedText}`}>CROSS-LUNCH &amp; ADJACENT PERIODS UNIFIED • TAP CLASS TO ASSIGN DAY HW</span>
                 </div>
 
                 {/* 7-Day Table with RowSpan Fusion */}
@@ -2443,9 +2811,10 @@ Schema:
 
                                   const lead = block.lead;
                                   const slotIds = block.slots.map((s) => s.id);
+                                  const groupSlotIds = block.groupSlotIds || slotIds;
                                   const colChecks = workspace.homeworkChecks?.[colDateStr] || [];
-                                  const checked = slotIds.every((id) => colChecks.includes(id));
-                                  const hwPriorityStyle = getAssignedHwPriorityForSubject(lead.title);
+                                  const checked = groupSlotIds.every((id) => colChecks.includes(id));
+                                  const dayAssignment = getAssignedJobsForDayBlock(colDateStr, groupSlotIds, lead.title);
                                   const colourlessStyle = {
                                     bg: isDark ? "rgba(255, 255, 255, 0.04)" : "rgba(255, 255, 255, 0.65)",
                                     border: isDark ? "rgba(255, 255, 255, 0.14)" : "rgba(24, 24, 27, 0.15)",
@@ -2453,7 +2822,7 @@ Schema:
                                     subtext: isDark ? "#a1a1aa" : "#52525b",
                                     pillBg: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(24, 24, 27, 0.07)",
                                   };
-                                  const impStyle = hwPriorityStyle || colourlessStyle;
+                                  const impStyle = dayAssignment.style || colourlessStyle;
                                   const specs = Array.from(new Set(block.slots.map((s) => s.room).filter((r) => r && !/^Period \d+$/i.test(r)))).join(" • ");
 
                                   return (
@@ -2464,26 +2833,38 @@ Schema:
                                       style={{ height: `${block.rowSpan * 96}px` }}
                                     >
                                       <div
-                                        onClick={() => { setActiveDossierSubject(lead.title); setSubjectDossierModalOpen(true); }}
+                                        onClick={() => {
+                                          setActiveTimetableCell({
+                                            dateStr: colDateStr,
+                                            dayLabel: wd.label,
+                                            title: lead.title,
+                                            periodLabel: block.periodLabel,
+                                            startTime: block.fullStartTime || block.startTime,
+                                            endTime: block.fullEndTime || block.endTime,
+                                            groupSlotIds,
+                                            entryType: lead.entryType || "Class",
+                                          });
+                                          setTimetableCellModalOpen(true);
+                                        }}
                                         style={{
                                           backgroundColor: impStyle.bg,
                                           borderColor: impStyle.border,
                                           color: impStyle.text,
                                         }}
-                                        className={`relative w-full h-full p-2 rounded-xl border-2 flex flex-col justify-between text-center cursor-pointer shadow-sm transition-all ${checked ? "opacity-40 grayscale contrast-75" : "hover:brightness-105"}`}
+                                        className={`relative w-full h-full p-2 rounded-none border-2 flex flex-col justify-between text-center cursor-pointer shadow-sm transition-all ${checked ? "opacity-40 grayscale contrast-75" : "hover:brightness-105"}`}
                                       >
                                         <div className="w-full flex items-center justify-between gap-1">
-                                          {/* Top-Left HW Checkbox (toggles all fused slots) */}
+                                          {/* Top-Left HW Checkbox (toggles all unified/cross-lunch slots together) */}
                                           <button
-                                            onClick={(e) => { e.stopPropagation(); toggleHomeworkCheck(colDateStr, slotIds); }}
-                                            title="Toggle Completion for this block"
+                                            onClick={(e) => { e.stopPropagation(); toggleHomeworkCheck(colDateStr, groupSlotIds); }}
+                                            title="Toggle Completion for this unified class"
                                             style={{ backgroundColor: checked ? "#10b981" : impStyle.pillBg, color: checked ? "#09090b" : impStyle.text, borderColor: impStyle.text }}
-                                            className="w-6 h-6 rounded-md border flex items-center justify-center shrink-0"
+                                            className="w-6 h-6 rounded-none border flex items-center justify-center shrink-0"
                                           >
                                             {checked && <SvgIcon name="check" size={13} />}
                                           </button>
 
-                                          <div className="font-mono text-[8px] font-bold uppercase px-1.5 py-0.5 rounded truncate" style={{ backgroundColor: impStyle.pillBg }}>
+                                          <div className="font-mono text-[8px] font-bold uppercase px-1.5 py-0.5 rounded-none truncate" style={{ backgroundColor: impStyle.pillBg }}>
                                             {block.periodLabel}{lead.entryType && lead.entryType !== "Class" ? ` • ${lead.entryType.toUpperCase()}` : ""}
                                           </div>
 
@@ -2498,28 +2879,33 @@ Schema:
                                                 }));
                                                 pushToast("BLOCK REMOVED", "info");
                                               }}
-                                              className="w-6 h-6 rounded-md bg-rose-600 border border-white text-white flex items-center justify-center shrink-0"
+                                              className="w-6 h-6 rounded-none bg-rose-600 border border-white text-white flex items-center justify-center shrink-0"
                                             >
                                               <SvgIcon name="trash2" size={11} />
                                             </button>
                                           ) : <span className="w-6 shrink-0" />}
                                         </div>
 
-                                        <div className="my-auto py-0.5">
+                                        <div className="my-auto py-0.5 space-y-0.5">
                                           <div className={`font-black uppercase tracking-tight text-xs sm:text-sm leading-tight px-1 ${checked ? "line-through" : ""}`}>
                                             {lead.title}
                                           </div>
                                           {specs && (
-                                            <div className="font-mono text-[9px] font-semibold mt-0.5 px-1.5 py-0.5 rounded inline-block" style={{ backgroundColor: impStyle.pillBg }}>
+                                            <div className="font-mono text-[9px] font-semibold px-1.5 py-0.5 rounded-none inline-block" style={{ backgroundColor: impStyle.pillBg }}>
                                               {specs}
+                                            </div>
+                                          )}
+                                          {dayAssignment.jobs.length > 0 && (
+                                            <div className="font-mono text-[9px] font-bold uppercase px-1.5 py-0.5 border truncate max-w-full" style={{ backgroundColor: impStyle.pillBg, borderColor: impStyle.border }}>
+                                              {dayAssignment.jobs[0].title}{dayAssignment.jobs.length > 1 ? ` +${dayAssignment.jobs.length - 1}` : ""}
                                             </div>
                                           )}
                                         </div>
 
                                         <div className="flex items-center justify-center gap-1.5 font-mono text-[9px]" style={{ color: impStyle.subtext }}>
                                           <span>{block.startTime}–{block.endTime}</span>
-                                          {lead.scope === "this_week" && <span className="px-1 rounded font-bold" style={{ backgroundColor: impStyle.pillBg }}>WK</span>}
-                                          {checked && <span className="px-1.5 rounded bg-emerald-400 text-zinc-950 font-bold">DONE ✓</span>}
+                                          {lead.scope === "this_week" && <span className="px-1 rounded-none font-bold" style={{ backgroundColor: impStyle.pillBg }}>WK</span>}
+                                          {checked && <span className="px-1.5 rounded-none bg-emerald-400 text-zinc-950 font-bold">DONE ✓</span>}
                                         </div>
                                       </div>
                                     </td>
@@ -2616,17 +3002,21 @@ Schema:
                                 </div>
                                 <div className="w-full space-y-1 overflow-hidden">
                                   {dayEvents.slice(0, 2).map((ev) => {
-                                    const pt = getPriorityTheme(ev.priority, ev.category, isDark);
+                                    const catStyle = getCategoryHighlightStyle(ev.category, isDark);
                                     return (
-                                      <div key={ev.id} className={`px-1.5 py-0.5 rounded border font-mono text-[9px] truncate ${ev.completed ? "line-through opacity-50 border-emerald-500/40" : pt.badge}`}>
-                                        {ev.title}
+                                      <div
+                                        key={ev.id}
+                                        style={{ backgroundColor: catStyle.pillBg, borderColor: catStyle.border, color: catStyle.text }}
+                                        className={`px-1.5 py-0.5 rounded-none border font-mono text-[9px] truncate ${ev.completed ? "line-through opacity-50" : ""}`}
+                                      >
+                                        {ev.subject ? `${ev.subject}: ` : ""}{ev.title}
                                       </div>
                                     );
                                   })}
                                   {dayRoutines.slice(0, 2).map((r) => {
                                     const rDone = (r.completedDates || []).includes(cell.dateStr);
                                     return (
-                                      <div key={r.id} className={`px-1.5 py-0.5 rounded border font-mono text-[9px] truncate border-emerald-400/40 bg-emerald-500/15 text-emerald-300 ${rDone ? "line-through opacity-60" : ""}`}>
+                                      <div key={r.id} className={`px-1.5 py-0.5 rounded-none border font-mono text-[9px] truncate border-emerald-400/40 bg-emerald-500/15 text-emerald-300 ${rDone ? "line-through opacity-60" : ""}`}>
                                         {rDone ? "✓ " : ""}{r.title}
                                       </div>
                                     );
@@ -2644,18 +3034,18 @@ Schema:
             )}
 
             {/* ================================================================= */}
-            {/* MODULE 4: ROUTINES & SUBJECT PRIORITY CATALOG                     */}
+            {/* MODULE 4: ROUTINES & SUBJECT CATALOG                              */}
             {/* ================================================================= */}
             {activeTab === "routines" && (
               <div className="space-y-8">
                 <section className={`p-5 sm:p-8 space-y-5 ${glassCard}`}>
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                      <div className={`font-mono text-[10px] uppercase tracking-wider ${mutedText}`}>MODULE 04 // SUBJECT PRIORITY &amp; ROUTINES</div>
-                      <h1 className="font-black uppercase tracking-tight text-xl sm:text-2xl">SUBJECT CATALOG &amp; PRIORITY SHADES</h1>
+                      <div className={`font-mono text-[10px] uppercase tracking-wider ${mutedText}`}>MODULE 04 // SUBJECTS &amp; ROUTINES</div>
+                      <h1 className="font-black uppercase tracking-tight text-xl sm:text-2xl">SUBJECT CATALOG &amp; ROUTINES</h1>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <button onClick={() => { setSubName(""); setSubImportance(3); setSubjectModalOpen(true); }} className={`px-3.5 py-2 font-mono text-xs font-bold uppercase border flex items-center gap-1.5 ${secondaryBtn}`}>
+                      <button onClick={() => { setSubName(""); setSubjectModalOpen(true); }} className={`px-3.5 py-2 font-mono text-xs font-bold uppercase border flex items-center gap-1.5 ${secondaryBtn}`}>
                         <SvgIcon name="plus" size={14} />
                         <span>ADD SUBJECT</span>
                       </button>
@@ -2669,21 +3059,15 @@ Schema:
                     <div className={`p-5 font-mono text-xs uppercase ${glassSubtle} ${mutedText}`}>NO SUBJECTS REGISTERED YET.</div>
                   ) : (
                     <div className="flex flex-wrap gap-2.5">
-                      {subjectCatalog.map((sub) => {
-                        const st = getImportanceStyle(sub.importance);
-                        return (
-                          <div key={sub.name} className={`flex items-center rounded-xl overflow-hidden border ${isDark ? "border-white/15 bg-white/[0.04]" : "border-zinc-300 bg-white/80"}`}>
-                            <span className="px-2.5 py-2 font-mono text-[10px] font-extrabold" style={{ backgroundColor: st.bg, color: st.text }}>
-                              L{sub.importance}
-                            </span>
-                            <button onClick={() => { setActiveDossierSubject(sub.name); setSubjectDossierModalOpen(true); }} className="px-3 py-2 font-bold text-xs uppercase hover:underline">
-                              {sub.name}
-                            </button>
-                            <button onClick={() => openRoutineCreator("Academic", sub.name)} className="px-2.5 py-2 border-l border-white/10 font-mono text-[10px] uppercase hover:bg-white/10 min-h-[40px]">+ RT</button>
-                            <button onClick={() => deleteSubject(sub.name)} className="px-2.5 py-2 border-l border-white/10 font-mono text-[10px] hover:text-rose-400 min-h-[40px]"><SvgIcon name="x" size={12} /></button>
-                          </div>
-                        );
-                      })}
+                      {subjectCatalog.map((sub) => (
+                        <div key={sub.name} className={`flex items-center rounded-none overflow-hidden border ${isDark ? "border-white/20 bg-white/[0.04]" : "border-zinc-400 bg-white/80"}`}>
+                          <button onClick={() => { setActiveDossierSubject(sub.name); setSubjectDossierModalOpen(true); }} className="px-3.5 py-2 font-bold text-xs uppercase hover:underline">
+                            {sub.name}
+                          </button>
+                          <button onClick={() => openRoutineCreator("Academic", sub.name)} className="px-2.5 py-2 border-l border-white/10 font-mono text-[10px] uppercase hover:bg-white/10 min-h-[40px]">+ RT</button>
+                          <button onClick={() => deleteSubject(sub.name)} className="px-2.5 py-2 border-l border-white/10 font-mono text-[10px] hover:text-rose-400 min-h-[40px]"><SvgIcon name="x" size={12} /></button>
+                        </div>
+                      ))}
                     </div>
                   )}
                 </section>
@@ -2889,7 +3273,6 @@ Schema:
                               onClick={() => {
                                 setEvTitle(note.text.split("\n")[0].slice(0, 80));
                                 setEvCategory("Homework");
-                                setEvPriority("Medium");
                                 setEvDate(todayStr);
                                 setEvTime("09:00");
                                 setEvSubject(note.subject || "");
@@ -3117,13 +3500,34 @@ Schema:
                 <div className={`p-4 space-y-2 ${glassSubtle}`}>
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs uppercase font-bold">CLOUD SYNC STATUS</span>
-                    <span className="px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">{dbStatus}</span>
+                    <span className={`px-2 py-0.5 rounded-none font-mono text-[10px] font-bold uppercase border ${dbStatus === "SYNCED" ? "bg-emerald-500/20 text-emerald-300 border-emerald-400/40" : "bg-amber-500/20 text-amber-300 border-amber-400/40"}`}>{dbStatus}</span>
                   </div>
                   <p className={`font-mono text-[11px] ${mutedText}`}>
-                    Bound automatically to your permanent personal workspace ({OWNER_WORKSPACE_ID}). Every edit is saved permanently in Firestore &amp; local storage—no sync key needed.
+                    Bound automatically to your permanent personal workspace ({OWNER_WORKSPACE_ID}). Auth UID: {cloudUser?.uid ? `${cloudUser.uid.slice(0, 10)}...` : "PENDING"}. Every edit pushes automatically to Firestore across PC, tablet, and phone.
                   </p>
+                  {dbError && (
+                    <div className="p-2.5 border border-rose-500/50 bg-rose-500/15 font-mono text-[10px] text-rose-300 break-words">
+                      SYNC ERROR: {dbError}
+                    </div>
+                  )}
                 </div>
-                <div className="flex flex-wrap justify-between gap-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => { dirtyRef.current = true; setSaveTick((t) => t + 1); pushToast("PUSHING TO CLOUD...", "info"); }}
+                    className={`px-3.5 py-2 font-mono text-xs font-bold uppercase border flex items-center justify-center gap-1.5 ${secondaryBtn}`}
+                  >
+                    <SvgIcon name="refresh" size={13} />
+                    <span>SYNC TO CLOUD</span>
+                  </button>
+                  <button
+                    onClick={() => forcePullFromCloud(false)}
+                    className={`px-3.5 py-2 font-mono text-xs font-bold uppercase border flex items-center justify-center gap-1.5 ${secondaryBtn}`}
+                  >
+                    <SvgIcon name="download" size={13} />
+                    <span>PULL FROM CLOUD</span>
+                  </button>
+                </div>
+                <div className="flex flex-wrap justify-between gap-2 pt-1">
                   <button
                     onClick={() => {
                       const blob = new Blob([JSON.stringify(workspace, null, 2)], { type: "application/json" });
@@ -3157,6 +3561,35 @@ Schema:
             </div>
           )}
 
+          {/* TIMETABLE CELL PER-DAY HW MODAL (CROSS-LUNCH UNIFIED) */}
+          {timetableCellModalOpen && activeTimetableCell && (
+            <TimetableCellModal
+              cell={activeTimetableCell}
+              workspace={workspace}
+              isDark={isDark}
+              glassCard={glassCard}
+              glassSubtle={glassSubtle}
+              inputSurface={inputSurface}
+              primaryBtn={primaryBtn}
+              secondaryBtn={secondaryBtn}
+              mutedText={mutedText}
+              onClose={() => setTimetableCellModalOpen(false)}
+              onToggleHw={() => toggleHomeworkCheck(activeTimetableCell.dateStr, activeTimetableCell.groupSlotIds)}
+              onToggleEventDone={toggleEventCompleted}
+              onDeleteEvent={deleteEvent}
+              onAssignDayJob={(job) => {
+                mutateWorkspace((prev) => ({ ...prev, events: [...(prev.events || []), job] }));
+                playChime("complete");
+                pushToast(`ASSIGNED TO ${activeTimetableCell.dayLabel.toUpperCase()} (${activeTimetableCell.dateStr})`, "success");
+              }}
+              onOpenSubjectDossier={() => {
+                setTimetableCellModalOpen(false);
+                setActiveDossierSubject(activeTimetableCell.title);
+                setSubjectDossierModalOpen(true);
+              }}
+            />
+          )}
+
           {/* CALENDAR DAY DOSSIER MODAL */}
           {calendarDayModalOpen && (
             <CalendarDayModal
@@ -3186,11 +3619,10 @@ Schema:
             />
           )}
 
-          {/* SUBJECT DOSSIER MODAL (WITH GRADING & PRIORITY HEATMAP CONTROL) */}
+          {/* SUBJECT DOSSIER MODAL */}
           {subjectDossierModalOpen && (
             <SubjectDossierModal
               subjectName={activeDossierSubject}
-              subjectImportance={subjectImportanceMap[activeDossierSubject] || 3}
               workspace={workspace}
               activeTimetable={activeTimetable}
               effectiveNow={effectiveNow}
@@ -3204,7 +3636,6 @@ Schema:
               mutedText={mutedText}
               getRelativeCountdownLabel={getRelativeCountdownLabel}
               onClose={() => setSubjectDossierModalOpen(false)}
-              onChangeImportance={(lvl) => updateSubjectImportance(activeDossierSubject, lvl)}
               onToggleHw={toggleHomeworkCheck}
               onToggleEventDone={toggleEventCompleted}
               onDeleteEvent={deleteEvent}
@@ -3320,7 +3751,6 @@ Schema:
                     id: `ev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
                     title: evTitle.trim(),
                     category: evCategory,
-                    priority: evPriority,
                     date: evDate || todayStr,
                     time: evTime || "09:00",
                     subject: evSubject.trim(),
@@ -3336,32 +3766,19 @@ Schema:
                 className={`w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-4 ${glassCard}`}
               >
                 <div className="flex items-center justify-between">
-                  <h2 className="font-black uppercase text-xl">LOG WEIGHTED DEADLINE</h2>
+                  <h2 className="font-black uppercase text-xl">LOG HW / EVENT / EXAM</h2>
                   <button type="button" onClick={() => setEventModalOpen(false)} className={`p-2 border ${secondaryBtn}`}><SvgIcon name="x" size={16} /></button>
                 </div>
                 <input required type="text" value={evTitle} onChange={(e) => setEvTitle(e.target.value)} placeholder="TITLE *" className={`w-full px-3 py-2 ${inputSurface}`} />
                 <LiquidSegmentGroup
                   options={[
-                    { value: "Exam", label: "EXAM", tintClass: "bg-rose-500/35 border-rose-400/70" },
-                    { value: "Project", label: "PROJECT", tintClass: "bg-amber-500/35 border-amber-400/70" },
                     { value: "Homework", label: "HOMEWORK", tintClass: "bg-sky-500/35 border-sky-400/70" },
-                    { value: "General", label: "OTHER", tintClass: "bg-yellow-400/35 border-yellow-300/70" },
+                    { value: "Project", label: "PROJECT", tintClass: "bg-amber-500/35 border-amber-400/70" },
+                    { value: "Exam", label: "EXAM", tintClass: "bg-rose-500/35 border-rose-400/70" },
+                    { value: "General", label: "OTHER", tintClass: "bg-zinc-400/35 border-zinc-300/70" },
                   ]}
                   value={evCategory}
                   onChange={setEvCategory}
-                  isDark={isDark}
-                  className="grid grid-cols-4 gap-1"
-                  buttonClassName="py-1.5 font-mono text-[10px]"
-                />
-                <LiquidSegmentGroup
-                  options={[
-                    { value: "Critical", label: "CRITICAL", tintClass: "bg-rose-500/40 border-rose-400" },
-                    { value: "High", label: "HIGH", tintClass: "bg-amber-500/40 border-amber-400" },
-                    { value: "Medium", label: "MEDIUM", tintClass: "bg-sky-500/40 border-sky-400" },
-                    { value: "Low", label: "LOW", tintClass: "bg-yellow-400/40 border-yellow-300" },
-                  ]}
-                  value={evPriority}
-                  onChange={setEvPriority}
                   isDark={isDark}
                   className="grid grid-cols-4 gap-1"
                   buttonClassName="py-1.5 font-mono text-[10px]"
@@ -3371,35 +3788,34 @@ Schema:
                   <input type="time" value={evTime} onChange={(e) => setEvTime(e.target.value)} className={`px-3 py-2 font-mono ${inputSurface}`} />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <input type="number" min={0} max={100} placeholder="GRADE WEIGHT % (OPT)" value={evWeightPct} onChange={(e) => {
-                    setEvWeightPct(e.target.value);
-                    if (Number(e.target.value) >= 25) setEvPriority("Critical");
-                  }} className={`px-3 py-2 font-mono ${inputSurface}`} />
+                  <input type="number" min={0} max={100} placeholder="GRADE WEIGHT % (OPT)" value={evWeightPct} onChange={(e) => setEvWeightPct(e.target.value)} className={`px-3 py-2 font-mono ${inputSurface}`} />
                   <input type="text" placeholder="SCORE / TARGET (E.G. 92%)" value={evGradeScore} onChange={(e) => setEvGradeScore(e.target.value)} className={`px-3 py-2 font-mono ${inputSurface}`} />
                 </div>
                 {subjectCatalog.length > 0 && (
                   <div className="flex flex-wrap gap-1.5">
-                    {subjectCatalog.map((s) => {
-                      const st = getImportanceStyle(s.importance);
-                      return (
-                        <button key={s.name} type="button" onClick={() => setEvSubject(s.name)} className={`px-2.5 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase border ${evSubject === s.name ? "ring-2 ring-white" : "opacity-80"}`} style={{ backgroundColor: st.bg, color: st.text, borderColor: st.border }}>
-                          {s.name}
-                        </button>
-                      );
-                    })}
+                    {subjectCatalog.map((s) => (
+                      <button
+                        key={s.name}
+                        type="button"
+                        onClick={() => setEvSubject(s.name)}
+                        className={`px-2.5 py-1.5 rounded-none font-mono text-[10px] font-bold uppercase border ${evSubject === s.name ? (isDark ? "border-sky-400 bg-sky-400 text-zinc-950" : "border-zinc-950 bg-zinc-950 text-white") : secondaryBtn}`}
+                      >
+                        {s.name}
+                      </button>
+                    ))}
                   </div>
                 )}
                 <input type="text" value={evSubject} onChange={(e) => setEvSubject(e.target.value)} placeholder="SUBJECT (OPTIONAL)" className={`w-full px-3 py-2 font-mono ${inputSurface}`} />
                 <textarea rows={2} value={evDescription} onChange={(e) => setEvDescription(e.target.value)} placeholder="NOTES / GUIDELINES" className={`w-full px-3 py-2 font-mono ${inputSurface}`} />
                 <div className="flex justify-end gap-2 pt-2">
                   <button type="button" onClick={() => setEventModalOpen(false)} className={`px-4 py-2 font-mono text-xs border ${secondaryBtn}`}>CANCEL</button>
-                  <button type="submit" className={`px-5 py-2 font-mono text-xs font-bold uppercase ${primaryBtn}`}>SAVE DEADLINE</button>
+                  <button type="submit" className={`px-5 py-2 font-mono text-xs font-bold uppercase ${primaryBtn}`}>SAVE ENTRY</button>
                 </div>
               </form>
             </div>
           )}
 
-          {/* ADD SUBJECT MODAL (HEATMAP IMPORTANCE 1-5) */}
+          {/* ADD SUBJECT MODAL */}
           {subjectModalOpen && (
             <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
               <form
@@ -3407,7 +3823,7 @@ Schema:
                   e.preventDefault();
                   const trimmed = subName.trim();
                   if (!trimmed) return;
-                  updateSubjectImportance(trimmed, subImportance);
+                  addSubjectEntry(trimmed);
                   setSubjectModalOpen(false);
                 }}
                 className={`w-full max-w-md p-6 sm:p-8 space-y-4 ${glassCard}`}
@@ -3417,25 +3833,6 @@ Schema:
                   <button type="button" onClick={() => setSubjectModalOpen(false)} className={`p-2 border ${secondaryBtn}`}><SvgIcon name="x" size={16} /></button>
                 </div>
                 <input required type="text" value={subName} onChange={(e) => setSubName(e.target.value)} placeholder="NAME *" className={`w-full px-3 py-2 ${inputSurface}`} />
-                <div>
-                  <label className={`block font-mono text-[10px] uppercase mb-2 ${mutedText}`}>PRIORITY SHADE (1 PALE YELLOW → 5 RED)</label>
-                  <div className="grid grid-cols-5 gap-1.5">
-                    {[1, 2, 3, 4, 5].map((lvl) => {
-                      const st = getImportanceStyle(lvl);
-                      return (
-                        <button
-                          key={lvl}
-                          type="button"
-                          onClick={() => setSubImportance(lvl)}
-                          style={{ backgroundColor: st.bg, color: st.text, borderColor: st.border }}
-                          className={`py-2.5 rounded-lg font-mono text-xs font-bold border-2 ${subImportance === lvl ? "ring-2 ring-white scale-105" : "opacity-75"}`}
-                        >
-                          {lvl}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
                 <div className="flex justify-end gap-2 pt-2">
                   <button type="button" onClick={() => setSubjectModalOpen(false)} className={`px-4 py-2 font-mono text-xs border ${secondaryBtn}`}>CANCEL</button>
                   <button type="submit" className={`px-5 py-2 font-mono text-xs font-bold uppercase ${primaryBtn}`}>SAVE</button>
@@ -3463,7 +3860,6 @@ Schema:
                     startTime: slotStartTime,
                     endTime: slotEndTime,
                     room: slotRoom.trim() || `Period ${slotPeriod}`,
-                    importance: slotImportance,
                   };
                   mutateWorkspace((prev) => {
                     const filtered = (prev.timetable || []).filter(
@@ -3472,7 +3868,7 @@ Schema:
                     const hasSub = (prev.subjects || []).some((s) => s.name.toLowerCase() === trimmed.toLowerCase());
                     return {
                       ...prev,
-                      subjects: hasSub ? prev.subjects : [...(prev.subjects || []), { name: trimmed, importance: slotImportance }],
+                      subjects: hasSub ? prev.subjects : [...(prev.subjects || []), { name: trimmed }],
                       timetable: [...filtered, newSlot],
                     };
                   });
@@ -3515,10 +3911,7 @@ Schema:
                   required
                   type="text"
                   value={slotTitle}
-                  onChange={(e) => {
-                    setSlotTitle(e.target.value);
-                    if (subjectImportanceMap[e.target.value]) setSlotImportance(subjectImportanceMap[e.target.value]);
-                  }}
+                  onChange={(e) => setSlotTitle(e.target.value)}
                   placeholder={slotEntryType === "Class" ? "SUBJECT NAME *" : "CLUB / MEETING NAME *"}
                   className={`w-full px-3 py-2 ${inputSurface}`}
                 />
@@ -3543,26 +3936,6 @@ Schema:
                 <div className="grid grid-cols-2 gap-3">
                   <input type="time" value={slotStartTime} onChange={(e) => setSlotStartTime(e.target.value)} className={`px-3 py-2 font-mono ${inputSurface}`} />
                   <input type="time" value={slotEndTime} onChange={(e) => setSlotEndTime(e.target.value)} className={`px-3 py-2 font-mono ${inputSurface}`} />
-                </div>
-
-                <div>
-                  <label className={`block font-mono text-[10px] uppercase mb-2 ${mutedText}`}>PRIORITY SHADE (1 PALE YELLOW → 5 CRIMSON RED)</label>
-                  <div className="grid grid-cols-5 gap-1.5">
-                    {[1, 2, 3, 4, 5].map((lvl) => {
-                      const st = getImportanceStyle(lvl);
-                      return (
-                        <button
-                          key={lvl}
-                          type="button"
-                          onClick={() => setSlotImportance(lvl)}
-                          style={{ backgroundColor: st.bg, color: st.text, borderColor: st.border }}
-                          className={`py-2.5 rounded-lg font-mono text-xs font-bold border-2 ${slotImportance === lvl ? "ring-2 ring-white scale-105" : "opacity-75"}`}
-                        >
-                          {lvl}
-                        </button>
-                      );
-                    })}
-                  </div>
                 </div>
 
                 <div className="flex justify-end gap-2 pt-2">
@@ -3594,6 +3967,137 @@ Schema:
     }
 
     // =========================================================================
+    // SUB-COMPONENT: PER-DAY TIMETABLE CELL HW MODAL (UNIFIED CROSS-LUNCH)
+    // =========================================================================
+    function TimetableCellModal({
+      cell, workspace, isDark, glassCard, glassSubtle, inputSurface, primaryBtn, secondaryBtn, mutedText,
+      onClose, onToggleHw, onToggleEventDone, onDeleteEvent, onAssignDayJob, onOpenSubjectDossier,
+    }) {
+      const [cat, setCat] = useState("Homework");
+      const [title, setTitle] = useState("");
+      const [weight, setWeight] = useState("");
+      const [notes, setNotes] = useState("");
+
+      const checks = workspace.homeworkChecks?.[cell.dateStr] || [];
+      const isDone = (cell.groupSlotIds || []).every((id) => checks.includes(id));
+
+      const subLower = (cell.title || "").trim().toLowerCase();
+      const dayJobs = (workspace.events || []).filter((e) => {
+        if (e.date !== cell.dateStr) return false;
+        if (Array.isArray(e.slotIds) && e.slotIds.length > 0) {
+          return e.slotIds.some((id) => (cell.groupSlotIds || []).includes(id));
+        }
+        return (e.subject || "").trim().toLowerCase() === subLower;
+      });
+
+      return (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className={`w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-5 ${glassCard}`}>
+            <div className="flex items-start justify-between gap-4 border-b pb-4 border-white/15">
+              <div>
+                <div className={`font-mono text-[10px] uppercase tracking-wider ${mutedText}`}>
+                  {cell.dayLabel.toUpperCase()} ({cell.dateStr}) • {cell.periodLabel} • {cell.startTime}–{cell.endTime}
+                </div>
+                <h2 className="font-black uppercase text-2xl sm:text-3xl tracking-tight mt-0.5">{cell.title}</h2>
+              </div>
+              <button onClick={onClose} className={`p-2 border ${secondaryBtn}`}><SvgIcon name="x" size={16} /></button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button
+                onClick={onToggleHw}
+                className={`px-4 py-2.5 rounded-none border font-mono text-xs font-bold uppercase flex items-center gap-2 ${isDone ? "border-emerald-400 bg-emerald-400 text-zinc-950" : secondaryBtn}`}
+              >
+                <SvgIcon name="check" size={14} />
+                <span>{isDone ? "CLASS CHECKED DONE ✓" : "MARK CLASS DONE FOR THIS DAY"}</span>
+              </button>
+              <button onClick={onOpenSubjectDossier} className={`px-3.5 py-2.5 rounded-none border font-mono text-[11px] font-bold uppercase ${secondaryBtn}`}>
+                ALL {cell.title.toUpperCase()} RECORDS →
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              <div className="font-mono text-xs font-bold uppercase">
+                ASSIGNED FOR {cell.dayLabel.toUpperCase()} {cell.dateStr} ({dayJobs.length})
+              </div>
+              {dayJobs.length === 0 ? (
+                <div className={`p-4 rounded-none border font-mono text-xs uppercase ${isDark ? "border-white/15 bg-black/25" : "border-zinc-300 bg-white"} ${mutedText}`}>
+                  NO HOMEWORK ASSIGNED TO THIS DAY YET (TIMETABLE CELL REMAINS COLOURLESS).
+                </div>
+              ) : (
+                <div className={`rounded-none border ${isDark ? "border-white/20" : "border-zinc-400"}`}>
+                  {dayJobs.map((job) => {
+                    const cs = getCategoryHighlightStyle(job.category, isDark);
+                    return (
+                      <div key={job.id} className={`p-3 border-b last:border-b-0 flex items-center justify-between gap-3 ${isDark ? "border-white/15" : "border-zinc-300"} ${job.completed ? "opacity-55" : ""}`} style={!job.completed ? { backgroundColor: cs.bg } : undefined}>
+                        <button onClick={() => onToggleEventDone(job.id)} className="text-left flex-1 min-w-0">
+                          <div className="font-mono text-[10px] font-bold uppercase" style={{ color: cs.text }}>
+                            {job.completed ? "✓ DONE • " : ""}{job.category.toUpperCase()}{job.weightPct ? ` • ${job.weightPct}% WT` : ""}
+                          </div>
+                          <div className={`font-bold text-sm sm:text-base ${job.completed ? "line-through" : ""}`}>{job.title}</div>
+                          {job.description && <div className={`font-mono text-xs ${mutedText}`}>{job.description}</div>}
+                        </button>
+                        <button onClick={() => onDeleteEvent(job.id)} className="p-2 rounded-none border border-current shrink-0"><SvgIcon name="trash2" size={13} /></button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!title.trim()) return;
+                onAssignDayJob({
+                  id: `ev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                  title: title.trim(),
+                  category: cat,
+                  date: cell.dateStr,
+                  time: cell.startTime || "09:00",
+                  subject: cell.title,
+                  slotIds: cell.groupSlotIds || [],
+                  periodLabel: cell.periodLabel,
+                  weightPct: weight.trim(),
+                  gradeScore: "",
+                  description: notes.trim(),
+                  completed: false,
+                });
+                setTitle(""); setWeight(""); setNotes("");
+              }}
+              className={`p-4 rounded-none border space-y-3 ${isDark ? "border-white/20 bg-black/35" : "border-zinc-400 bg-zinc-50"}`}
+            >
+              <div className="font-mono text-xs font-bold uppercase">
+                + ASSIGN HW / EVENT ONLY FOR {cell.dayLabel.toUpperCase()} ({cell.dateStr})
+              </div>
+              <LiquidSegmentGroup
+                options={[
+                  { value: "Homework", label: "HOMEWORK", tintClass: "bg-sky-500/40 border-sky-400" },
+                  { value: "Project", label: "PROJECT", tintClass: "bg-amber-500/40 border-amber-400" },
+                  { value: "Exam", label: "EXAM", tintClass: "bg-rose-500/40 border-rose-400" },
+                ]}
+                value={cat}
+                onChange={setCat}
+                isDark={isDark}
+                className="grid grid-cols-3 gap-1"
+                buttonClassName="py-2 font-mono text-[10px]"
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                <input required type="text" placeholder="HW / TASK TITLE *" value={title} onChange={(e) => setTitle(e.target.value)} className={`sm:col-span-3 px-3 py-2 rounded-none ${inputSurface}`} />
+                <input type="number" min={0} max={100} placeholder="WT %" value={weight} onChange={(e) => setWeight(e.target.value)} className={`px-3 py-2 rounded-none font-mono ${inputSurface}`} />
+              </div>
+              <input type="text" placeholder="DETAILS / PAGES / NOTES (OPTIONAL)" value={notes} onChange={(e) => setNotes(e.target.value)} className={`w-full px-3 py-2 rounded-none font-mono ${inputSurface}`} />
+              <div className="flex justify-end gap-2">
+                <button type="button" onClick={onClose} className={`px-4 py-2 rounded-none font-mono text-xs border ${secondaryBtn}`}>CLOSE</button>
+                <button type="submit" className={`px-5 py-2 rounded-none font-mono text-xs font-bold uppercase ${primaryBtn}`}>ASSIGN TO THIS DAY</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
     // SUB-COMPONENT: CALENDAR DAY DOSSIER MODAL
     // =========================================================================
     function CalendarDayModal({
@@ -3603,7 +4107,7 @@ Schema:
       const dateObj = parseLocalDate(dateStr);
       const weekday = dateObj.getDay();
       const weekdayLabel = dateObj.toLocaleDateString("en-US", { weekday: "long" }).toUpperCase();
-      const daySlots = activeTimetable.filter((s) => s.day === weekday).slice().sort((a, b) => a.period - b.period);
+      const dayBlocks = buildFusedDayBlocks(activeTimetable, weekday).orderedBlocks;
       const dayChecks = workspace.homeworkChecks?.[dateStr] || [];
       const dayEvents = (workspace.events || []).filter((e) => e.date === dateStr);
       const dayRoutines = (workspace.routines || []).filter((r) => isRoutineDueOnDate(r, dateStr));
@@ -3611,7 +4115,6 @@ Schema:
       const [expandedSlotId, setExpandedSlotId] = useState(null);
       const [jobType, setJobType] = useState("Homework");
       const [jobTitle, setJobTitle] = useState("");
-      const [jobPriority, setJobPriority] = useState("High");
       const [jobWeight, setJobWeight] = useState("");
       const [jobNotes, setJobNotes] = useState("");
 
@@ -3627,26 +4130,30 @@ Schema:
             </div>
 
             <div className="space-y-3">
-              <div className="font-mono text-xs font-bold uppercase">SCHEDULED BLOCKS ({daySlots.length})</div>
-              {daySlots.map((slot) => {
-                const checked = dayChecks.includes(slot.id);
+              <div className="font-mono text-xs font-bold uppercase">SCHEDULED BLOCKS ({dayBlocks.length})</div>
+              {dayBlocks.map((block) => {
+                const slot = block.lead;
+                const checked = block.groupSlotIds.every((id) => dayChecks.includes(id));
                 const isExpanded = expandedSlotId === slot.id;
-                const imp = getImportanceStyle(slot.importance || 3);
-                const subjectDayJobs = dayEvents.filter((e) => (e.subject || "").toLowerCase() === slot.title.toLowerCase());
+                const subjectDayJobs = dayEvents.filter((e) => {
+                  if (Array.isArray(e.slotIds) && e.slotIds.length > 0) {
+                    return e.slotIds.some((id) => block.groupSlotIds.includes(id));
+                  }
+                  return (e.subject || "").toLowerCase() === slot.title.toLowerCase();
+                });
                 return (
-                  <div key={slot.id} className={`rounded-xl border overflow-hidden ${isDark ? "border-white/10 bg-white/[0.03]" : "border-zinc-300 bg-white/75"}`}>
+                  <div key={slot.id} className={`rounded-none border overflow-hidden ${isDark ? "border-white/15 bg-white/[0.03]" : "border-zinc-400 bg-white/80"}`}>
                     <div className="p-3 flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <button onClick={() => onToggleHw(dateStr, slot.id)} className={`px-3 py-2 rounded-lg border font-mono text-[10px] font-bold uppercase min-h-[40px] ${checked ? "border-emerald-400 bg-emerald-400 text-zinc-950" : secondaryBtn}`}>
+                        <button onClick={() => onToggleHw(dateStr, block.groupSlotIds)} className={`px-3 py-2 rounded-none border font-mono text-[10px] font-bold uppercase min-h-[40px] ${checked ? "border-emerald-400 bg-emerald-400 text-zinc-950" : secondaryBtn}`}>
                           {checked ? "DONE ✓" : "PENDING"}
                         </button>
-                        <span className="w-2 h-7 rounded-full shrink-0" style={{ backgroundColor: imp.bg, border: `1px solid ${imp.border}` }} />
                         <button onClick={() => setExpandedSlotId(isExpanded ? null : slot.id)} className="text-left min-w-0">
-                          <div className={`font-bold text-sm uppercase ${checked ? "line-through opacity-60" : ""}`}>{slot.title}</div>
-                          <div className={`font-mono text-[10px] uppercase ${mutedText}`}>P{slot.period} • {slot.startTime}–{slot.endTime}</div>
+                          <div className={`font-black text-base uppercase ${checked ? "line-through opacity-60" : ""}`}>{slot.title}</div>
+                          <div className={`font-mono text-[10px] uppercase ${mutedText}`}>{block.periodLabel} • {block.fullStartTime}–{block.fullEndTime}</div>
                         </button>
                       </div>
-                      <button onClick={() => setExpandedSlotId(isExpanded ? null : slot.id)} className={`px-3 py-2 rounded-lg font-mono text-[10px] font-bold uppercase border ${isExpanded ? primaryBtn : secondaryBtn}`}>
+                      <button onClick={() => setExpandedSlotId(isExpanded ? null : slot.id)} className={`px-3 py-2 rounded-none font-mono text-[10px] font-bold uppercase border ${isExpanded ? primaryBtn : secondaryBtn}`}>
                         + EXAM / HW / PROJECT
                       </button>
                     </div>
@@ -3654,11 +4161,11 @@ Schema:
                     {subjectDayJobs.length > 0 && (
                       <div className="px-3 pb-3 space-y-1.5 border-t pt-2 border-white/10">
                         {subjectDayJobs.map((job) => {
-                          const pt = getPriorityTheme(job.priority, job.category, isDark);
+                          const cs = getCategoryHighlightStyle(job.category, isDark);
                           return (
-                            <div key={job.id} className={`p-2 rounded-lg border flex items-center justify-between gap-2 ${pt.badge}`}>
+                            <div key={job.id} style={{ backgroundColor: cs.pillBg, borderColor: cs.border, color: cs.text }} className="p-2 rounded-none border flex items-center justify-between gap-2">
                               <button onClick={() => onToggleEventDone(job.id)} className={`font-mono text-[10px] font-bold uppercase text-left ${job.completed ? "line-through opacity-60" : ""}`}>
-                                {job.completed ? "✓ " : ""}{job.category} • {job.priority} — {job.title}
+                                {job.completed ? "✓ " : ""}{job.category} — {job.title}
                               </button>
                               <button onClick={() => onDeleteEvent(job.id)} className="p-1.5"><SvgIcon name="trash2" size={12} /></button>
                             </div>
@@ -3676,10 +4183,11 @@ Schema:
                             id: `ev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
                             title: jobTitle.trim(),
                             category: jobType,
-                            priority: jobPriority,
                             date: dateStr,
-                            time: slot.startTime || "09:00",
+                            time: block.fullStartTime || "09:00",
                             subject: slot.title,
+                            slotIds: block.groupSlotIds,
+                            periodLabel: block.periodLabel,
                             weightPct: jobWeight.trim(),
                             gradeScore: "",
                             description: jobNotes.trim(),
@@ -3691,10 +4199,10 @@ Schema:
                       >
                         <LiquidSegmentGroup
                           options={[
-                            { value: "Exam", label: "EXAM", tintClass: "bg-rose-500/40 border-rose-400" },
                             { value: "Homework", label: "HOMEWORK", tintClass: "bg-sky-500/40 border-sky-400" },
                             { value: "Project", label: "PROJECT", tintClass: "bg-amber-500/40 border-amber-400" },
-                            { value: "General", label: "OTHER", tintClass: "bg-yellow-400/40 border-yellow-300" },
+                            { value: "Exam", label: "EXAM", tintClass: "bg-rose-500/40 border-rose-400" },
+                            { value: "General", label: "OTHER", tintClass: "bg-zinc-400/40 border-zinc-300" },
                           ]}
                           value={jobType}
                           onChange={setJobType}
@@ -3702,11 +4210,8 @@ Schema:
                           className="grid grid-cols-4 gap-1"
                           buttonClassName="py-1.5 font-mono text-[10px]"
                         />
-                        <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                           <input required type="text" placeholder="TASK TITLE *" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} className={`sm:col-span-2 px-3 py-2 ${inputSurface}`} />
-                          <select value={jobPriority} onChange={(e) => setJobPriority(e.target.value)} className={`px-3 py-2 font-mono text-xs ${inputSurface}`}>
-                            <option value="Critical">CRITICAL</option><option value="High">HIGH</option><option value="Medium">MEDIUM</option><option value="Low">LOW</option>
-                          </select>
                           <input type="number" min={0} max={100} placeholder="WT %" value={jobWeight} onChange={(e) => setJobWeight(e.target.value)} className={`px-3 py-2 font-mono ${inputSurface}`} />
                         </div>
                         <input type="text" placeholder="NOTES / GUIDELINES" value={jobNotes} onChange={(e) => setJobNotes(e.target.value)} className={`w-full px-3 py-2 font-mono ${inputSurface}`} />
@@ -3726,7 +4231,7 @@ Schema:
               {dayRoutines.map((r) => {
                 const done = (r.completedDates || []).includes(dateStr);
                 return (
-                  <button key={r.id} onClick={() => onToggleRoutine(r.id, dateStr)} className={`w-full p-3 rounded-xl border flex items-center justify-between text-left min-h-[44px] ${isDark ? "border-white/10 bg-white/[0.03]" : "border-zinc-300 bg-white/75"}`}>
+                  <button key={r.id} onClick={() => onToggleRoutine(r.id, dateStr)} className={`w-full p-3 rounded-none border flex items-center justify-between text-left min-h-[44px] ${isDark ? "border-white/15 bg-white/[0.03]" : "border-zinc-400 bg-white/80"}`}>
                     <span className={`font-bold text-sm ${done ? "line-through opacity-60" : ""}`}>{done ? "✓ " : ""}{r.title}</span>
                     <span className={`font-mono text-[10px] uppercase ${mutedText}`}>{r.timeOfDay || "UNTIMED"}</span>
                   </button>
@@ -3740,14 +4245,14 @@ Schema:
                 <button onClick={onOpenGeneralEvent} className={`px-3 py-1.5 font-mono text-[10px] font-bold uppercase border ${secondaryBtn}`}>+ ADD DEADLINE</button>
               </div>
               {dayEvents.map((ev) => {
-                const pt = getPriorityTheme(ev.priority, ev.category, isDark);
+                const cs = getCategoryHighlightStyle(ev.category, isDark);
                 return (
-                  <div key={ev.id} className={`p-3 rounded-xl border flex items-center justify-between gap-2 ${pt.borderLeft} ${pt.card}`}>
+                  <div key={ev.id} style={{ backgroundColor: cs.bg, borderColor: cs.border, color: cs.text }} className="p-3 rounded-none border flex items-center justify-between gap-2">
                     <button onClick={() => onToggleEventDone(ev.id)} className={`text-left ${ev.completed ? "line-through opacity-60" : ""}`}>
-                      <div className="font-mono text-[10px] font-bold uppercase">{ev.category} • {ev.priority} @ {ev.time || "09:00"}</div>
+                      <div className="font-mono text-[10px] font-bold uppercase">{ev.category}{ev.subject ? ` • ${ev.subject}` : ""} @ {ev.time || "09:00"}</div>
                       <div className="font-bold text-sm">{ev.title}</div>
                     </button>
-                    <button onClick={() => onDeleteEvent(ev.id)} className="p-2 rounded-lg border border-current"><SvgIcon name="trash2" size={13} /></button>
+                    <button onClick={() => onDeleteEvent(ev.id)} className="p-2 rounded-none border border-current"><SvgIcon name="trash2" size={13} /></button>
                   </div>
                 );
               })}
@@ -3758,22 +4263,20 @@ Schema:
     }
 
     // =========================================================================
-    // SUB-COMPONENT: SUBJECT DOSSIER MODAL (WITH GRADING & HEATMAP PICKER)
+    // SUB-COMPONENT: SUBJECT DOSSIER MODAL
     // =========================================================================
     function SubjectDossierModal({
-      subjectName, subjectImportance, workspace, activeTimetable, effectiveNow, todayStr,
+      subjectName, workspace, activeTimetable, effectiveNow, todayStr,
       isDark, glassCard, glassSubtle, inputSurface, primaryBtn, secondaryBtn, mutedText,
-      getRelativeCountdownLabel, onClose, onChangeImportance, onToggleHw, onToggleEventDone, onDeleteEvent, onQuickLogTarget,
+      getRelativeCountdownLabel, onClose, onToggleHw, onToggleEventDone, onDeleteEvent, onQuickLogTarget,
     }) {
       const periods = activeTimetable.filter((s) => s.title.toLowerCase() === subjectName.toLowerCase()).slice().sort((a, b) => (a.day - b.day) || (a.period - b.period));
       const events = (workspace.events || []).filter((e) => (e.subject || "").toLowerCase() === subjectName.toLowerCase()).slice().sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
       const routines = (workspace.routines || []).filter((r) => (r.subject || "").toLowerCase() === subjectName.toLowerCase());
 
-      const impStyle = getImportanceStyle(subjectImportance);
       const totalLoggedWeight = events.reduce((acc, e) => acc + (Number(e.weightPct) || 0), 0);
 
       const [cat, setCat] = useState("Homework");
-      const [prio, setPrio] = useState("Medium");
       const [title, setTitle] = useState("");
       const [date, setDate] = useState(todayStr);
       const [weight, setWeight] = useState("");
@@ -3782,35 +4285,11 @@ Schema:
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className={`w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6 ${glassCard}`}>
             <div className="flex items-center justify-between gap-4 border-b pb-4 border-white/10">
-              <div className="flex items-center gap-3">
-                <span className="w-5 h-11 rounded-lg border-2 shrink-0" style={{ backgroundColor: impStyle.bg, borderColor: impStyle.border }} />
-                <div>
-                  <div className={`font-mono text-[10px] uppercase ${mutedText}`}>SUBJECT DOSSIER // LOGGED WEIGHT: {totalLoggedWeight}%</div>
-                  <h2 className="font-black uppercase text-2xl">{subjectName}</h2>
-                </div>
+              <div>
+                <div className={`font-mono text-[10px] uppercase ${mutedText}`}>SUBJECT DOSSIER // LOGGED WEIGHT: {totalLoggedWeight}%</div>
+                <h2 className="font-black uppercase text-2xl">{subjectName}</h2>
               </div>
               <button onClick={onClose} className={`p-2 border ${secondaryBtn}`}><SvgIcon name="x" size={16} /></button>
-            </div>
-
-            {/* Heatmap Importance Adjuster */}
-            <div className={`p-4 space-y-2 ${glassSubtle}`}>
-              <div className="font-mono text-[10px] uppercase font-bold">PRIORITY HEATMAP LEVEL (1 PALE YELLOW → 5 CRIMSON RED)</div>
-              <div className="grid grid-cols-5 gap-2">
-                {[1, 2, 3, 4, 5].map((lvl) => {
-                  const st = getImportanceStyle(lvl);
-                  return (
-                    <button
-                      key={lvl}
-                      type="button"
-                      onClick={() => onChangeImportance(lvl)}
-                      style={{ backgroundColor: st.bg, color: st.text, borderColor: st.border }}
-                      className={`py-2.5 rounded-lg font-mono text-[10px] font-bold border-2 ${subjectImportance === lvl ? "ring-2 ring-white scale-[1.03]" : "opacity-75"}`}
-                    >
-                      {st.short}
-                    </button>
-                  );
-                })}
-              </div>
             </div>
 
             <div className="space-y-2.5">
@@ -3821,12 +4300,12 @@ Schema:
                   const weekDate = getWeekDateForDayNumber(p.day, effectiveNow);
                   const done = (workspace.homeworkChecks?.[weekDate] || []).includes(p.id);
                   return (
-                    <button key={p.id} onClick={() => onToggleHw(weekDate, p.id)} className={`p-3 rounded-xl border flex items-center justify-between text-left min-h-[48px] ${done ? "border-emerald-400/50 bg-emerald-500/15" : isDark ? "border-white/10 bg-white/[0.03]" : "border-zinc-300 bg-white/75"}`}>
+                    <button key={p.id} onClick={() => onToggleHw(weekDate, p.id)} className={`p-3 rounded-none border flex items-center justify-between text-left min-h-[48px] ${done ? "border-emerald-400/50 bg-emerald-500/15" : isDark ? "border-white/15 bg-white/[0.03]" : "border-zinc-400 bg-white/80"}`}>
                       <div>
                         <div className="font-bold text-xs uppercase">{wdObj?.label || `DAY ${p.day}`} • P{p.period}</div>
                         <div className={`font-mono text-[10px] ${mutedText}`}>{weekDate} • {p.startTime}–{p.endTime}{p.room ? ` • ${p.room}` : ""}</div>
                       </div>
-                      <span className={`px-2 py-0.5 rounded-md border font-mono text-[9px] font-bold uppercase ${done ? "border-emerald-400 bg-emerald-400 text-zinc-950" : secondaryBtn}`}>{done ? "DONE ✓" : "PENDING"}</span>
+                      <span className={`px-2 py-0.5 rounded-none border font-mono text-[9px] font-bold uppercase ${done ? "border-emerald-400 bg-emerald-400 text-zinc-950" : secondaryBtn}`}>{done ? "DONE ✓" : "PENDING"}</span>
                     </button>
                   );
                 })}
@@ -3836,16 +4315,16 @@ Schema:
             <div className="space-y-2.5">
               <div className="font-mono text-xs font-bold uppercase">EXAMS, HOMEWORK &amp; GRADING ({events.length})</div>
               {events.map((ev) => {
-                const pt = getPriorityTheme(ev.priority, ev.category, isDark);
+                const cs = getCategoryHighlightStyle(ev.category, isDark);
                 return (
-                  <div key={ev.id} className={`p-3 rounded-xl border flex items-center justify-between gap-2 ${pt.borderLeft} ${pt.card}`}>
+                  <div key={ev.id} style={{ backgroundColor: cs.bg, borderColor: cs.border, color: cs.text }} className="p-3 rounded-none border flex items-center justify-between gap-2">
                     <button onClick={() => onToggleEventDone(ev.id)} className={`text-left ${ev.completed ? "line-through opacity-60" : ""}`}>
                       <div className="font-mono text-[10px] font-bold uppercase">
-                        {ev.completed ? "✓ " : ""}{ev.category} • {ev.priority} • {ev.date} ({getRelativeCountdownLabel(ev.date)}) {ev.weightPct ? `• ${ev.weightPct}% WT` : ""}
+                        {ev.completed ? "✓ " : ""}{ev.category} • {ev.date} ({getRelativeCountdownLabel(ev.date)}) {ev.weightPct ? `• ${ev.weightPct}% WT` : ""}
                       </div>
                       <div className="font-bold text-sm">{ev.title}</div>
                     </button>
-                    <button onClick={() => onDeleteEvent(ev.id)} className="p-2 rounded-lg border border-current"><SvgIcon name="trash2" size={12} /></button>
+                    <button onClick={() => onDeleteEvent(ev.id)} className="p-2 rounded-none border border-current"><SvgIcon name="trash2" size={12} /></button>
                   </div>
                 );
               })}
@@ -3854,7 +4333,7 @@ Schema:
             <div className="space-y-2.5">
               <div className="font-mono text-xs font-bold uppercase">LINKED ROUTINES ({routines.length})</div>
               {routines.map((r) => (
-                <div key={r.id} className={`p-3 rounded-xl border flex items-center justify-between ${isDark ? "border-white/10 bg-white/[0.03]" : "border-zinc-300 bg-white/75"}`}>
+                <div key={r.id} className={`p-3 rounded-none border flex items-center justify-between ${isDark ? "border-white/15 bg-white/[0.03]" : "border-zinc-400 bg-white/80"}`}>
                   <div>
                     <div className="font-bold text-sm">{r.title}</div>
                     <div className={`font-mono text-[10px] uppercase ${mutedText}`}>{getRecurrenceBadgeLabel(r)} • {r.timeOfDay || "UNTIMED"}</div>
@@ -3872,7 +4351,6 @@ Schema:
                   id: `ev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
                   title: title.trim(),
                   category: cat,
-                  priority: prio,
                   date: date || todayStr,
                   time: "09:00",
                   subject: subjectName,
@@ -3885,20 +4363,17 @@ Schema:
               }}
               className={`p-4 space-y-3 ${glassSubtle}`}
             >
-              <div className="font-mono text-xs font-bold uppercase">+ ASSIGN HW / PROJECT / EXAM (SETS TIMETABLE COLOR)</div>
+              <div className="font-mono text-xs font-bold uppercase">+ LOG TO {subjectName.toUpperCase()}</div>
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
                 <select value={cat} onChange={(e) => setCat(e.target.value)} className={`sm:col-span-3 px-3 py-2 font-mono text-xs ${inputSurface}`}>
                   <option value="Homework">Homework</option><option value="Project">Project</option><option value="Exam">Exam</option><option value="General">General</option>
                 </select>
-                <select value={prio} onChange={(e) => setPrio(e.target.value)} className={`sm:col-span-3 px-3 py-2 font-mono text-xs ${inputSurface}`}>
-                  <option value="Low">Low (Pale Yellow)</option><option value="Medium">Medium (Gold)</option><option value="High">High (Orange-Red)</option><option value="Critical">Critical (Red)</option>
-                </select>
-                <input required type="text" placeholder="TASK / HW TITLE *" value={title} onChange={(e) => setTitle(e.target.value)} className={`sm:col-span-4 px-3 py-2 ${inputSurface}`} />
-                <input type="number" min={0} max={100} placeholder="WT %" value={weight} onChange={(e) => setWeight(e.target.value)} className={`sm:col-span-2 px-3 py-2 font-mono ${inputSurface}`} />
+                <input required type="text" placeholder="TASK / HW TITLE *" value={title} onChange={(e) => setTitle(e.target.value)} className={`sm:col-span-6 px-3 py-2 ${inputSurface}`} />
+                <input type="number" min={0} max={100} placeholder="WT %" value={weight} onChange={(e) => setWeight(e.target.value)} className={`sm:col-span-3 px-3 py-2 font-mono ${inputSurface}`} />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={`px-3 py-2 font-mono text-xs ${inputSurface}`} />
-                <button type="submit" className={`px-4 py-2 font-mono text-xs font-bold uppercase ${primaryBtn}`}>ASSIGN TO SUBJECT</button>
+                <button type="submit" className={`px-4 py-2 font-mono text-xs font-bold uppercase ${primaryBtn}`}>SAVE ENTRY</button>
               </div>
             </form>
           </div>
